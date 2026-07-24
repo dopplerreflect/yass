@@ -4,10 +4,10 @@
 	import DrSvg from '$lib/components/DrSvg.svelte';
 	import { anglesArray, arrayMap, goldenCircles, phi } from '@dopplerreflect/geometry';
 	import { DRsvgObjectTracker } from '../classy/drsvg-object-tracker';
-	const width = 1920;
+	const width = 1080;
 	const height = 1080;
 
-	const angles = anglesArray(10);
+	const angles = anglesArray(10, 0);
 	const radii = arrayMap(3, (n) => height * 0.25 * phi ** n);
 	const ot = new DRsvgObjectTracker();
 	goldenCircles(radii, angles).forEach((c) => ot.add(c));
