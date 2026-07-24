@@ -63,16 +63,16 @@ export class ObjectTracker {
 		return Object.fromEntries([...this._points].map((v, i) => [`p${i}`, v]))
 	}
 
-	private findNearbyPoint(target: Point, existingPoints: Point[], distance: number): Point | null {
+	private findNearbyPoint(target: Point, existingPoints: Point[], distance: number): [number, Point] | null {
 		const maxDistSq = distance * distance;
 
-		for (const p of existingPoints) {
-			const dx = p.x - target.x;
-			const dy = p.y - target.y;
+		for (let i = 0; i < existingPoints.length; i++) {
+			const dx = existingPoints[i].x - target.x;
+			const dy = existingPoints[i].y - target.y;
 			const distSq = dx * dx + dy * dy;
 
 			if (distSq <= maxDistSq) {
-				return p;
+				return [i, existingPoints[i]];
 			}
 		}
 		return null;

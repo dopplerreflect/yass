@@ -47,7 +47,7 @@
 				stroke: #808080;
 			}
 			.guide {
-				fill: none;
+				fill: yellow;
 			}
 		</style>
 	</defs>
