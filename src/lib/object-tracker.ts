@@ -6,7 +6,7 @@ import {
 	lineCircleIntersection,
 	findCircleIntersections,
 } from '@dopplerreflect/geometry';
-export class DRsvgObjectTracker {
+export class ObjectTracker {
 	_lines = new Set<Line>();
 	_circles = new Set<Circle>();
 	_points = new Set<Point>();

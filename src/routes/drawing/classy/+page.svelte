@@ -10,8 +10,8 @@
 		pointToString,
 		type Line,
 	} from '@dopplerreflect/geometry';
-	import { rotateLineAroundOrigin } from './rotateLineAroundOrigin';
-	import { DRsvgObjectTracker } from './drsvg-object-tracker';
+	import { rotateLineAroundOrigin } from '$lib/geometry';
+	import { ObjectTracker } from '$lib/object-tracker';
 	import CairoPattern from '$lib/components/CairoPattern.svelte';
 	import chroma from 'chroma-js';
 	const oklch = chroma.oklch;
@@ -23,7 +23,7 @@
 
 	const angles = anglesArray(6);
 	const radii = arrayMap(3, (n) => baseRadius * phi ** n);
-	const ot = new DRsvgObjectTracker();
+	const ot = new ObjectTracker();
 
 	goldenCircles(radii, angles).forEach((c) => ot.add(c));
 
