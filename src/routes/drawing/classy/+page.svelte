@@ -27,7 +27,7 @@
 
 	goldenCircles(radii, angles).forEach((c) => ot.add(c));
 
-	const points = () => ot.points;
+	const intersections = () => ot.intersections;
 	const lines = () => ot.lines;
 	const circles = () => ot.circles;
 
@@ -37,7 +37,7 @@
 		lines.forEach((input) => {
 			let line: Line | null = null;
 			if (typeof input[0] === 'object' && typeof input[1] === 'object') line = input as Line;
-			else line = input.map((n) => points()[`p${n}`]) as Line;
+			else line = input.map((n) => intersections()[`p${n}`]) as Line;
 			return angles.forEach((angle) => ot.add(rotateLineAroundOrigin(line, angle - 90)));
 		});
 	}
@@ -66,7 +66,7 @@
 	type PathSegments = (string | number)[];
 	function segmentsToPath(segments: PathSegments) {
 		return segments
-			.map((s) => (typeof s === 'string' ? s : pointToString(points()[`p${s}`])))
+			.map((s) => (typeof s === 'string' ? s : pointToString(intersections()[`p${s}`])))
 			.join(' ');
 	}
 	// prettier ignore
@@ -262,7 +262,7 @@
 		{/each}
 	</g>
 	<g class="guide">
-		{#each Object.entries(points()) as [k, p], i}
+		{#each Object.entries(intersections()) as [k, p], i}
 			<circle cx={p.x} cy={p.y} r={1} />
 			<text x={p.x} y={p.y} font-size="0.5em">{k}</text>
 		{/each}

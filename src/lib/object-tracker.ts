@@ -6,10 +6,20 @@ import {
 	lineCircleIntersection,
 	findCircleIntersections,
 } from '@dopplerreflect/geometry';
+
+type IntersectingObject = {
+	type: 'line' | 'circle'
+	index: number,
+	object: Line | Circle
+}
+type Intersection = {
+	point: Point;
+	of: IntersectingObject[]
+}
 export class ObjectTracker {
 	_lines = new Set<Line>();
 	_circles = new Set<Circle>();
-	_points = new Set<Point>();
+	_intersections = new Map<number, Intersection>();
 
 	add(object: Line): void;
 	add(object: Circle): void;
@@ -20,12 +30,12 @@ export class ObjectTracker {
 			[...this._lines]
 				.map((l) => lineIntersection(object, l))
 				.filter((e) => e !== null)
-				.forEach((i) => this.addPoint(i));
+				.forEach((i) => this.addIntersection(i));
 			[...this._circles]
 				.map((c) => lineCircleIntersection(object, c))
 				.filter((a) => a.length > 0)
 				.flat()
-				.forEach((e) => this.addPoint(e));
+				.forEach((e) => this.addIntersection(e));
 			this._lines.add(object);
 			return;
 		}
@@ -36,17 +46,19 @@ export class ObjectTracker {
 				.map((l) => lineCircleIntersection(l, object))
 				.filter((a) => a.length > 0)
 				.flat()
-				.forEach((e) => this.addPoint(e));
-			findCircleIntersections([object, ...this._circles]).forEach((c) => this.addPoint(c));
+				.forEach((e) => this.addIntersection(e));
+			findCircleIntersections([object, ...this._circles]).forEach((c) => this.addIntersection(c));
 			this._circles.add(object);
 			return;
 		}
 		// console.log("what's this?", object);
 	}
 
-	addPoint(object: Point): void {
-		if (!this.findNearbyPoint(object, [...this._points], 1)) {
-			this._points.add(object);
+	addIntersection(object: Point): void {
+		const existingPoints = Object.values([...this._intersections].map(([k, v]) => v.point))
+		const likelyIdenticalPoint = this.findNearbyPoint(object, existingPoints, 1)
+		if (!likelyIdenticalPoint) {
+			this._intersections.set(this._intersections.size, { point: object, of: [] });
 			// console.log('adding point:', object);
 		}
 	}
@@ -59,20 +71,20 @@ export class ObjectTracker {
 		return [...this._circles].map((v) => v);
 	}
 
-	get points(): Record<string, Point> {
-		return Object.fromEntries([...this._points].map((v, i) => [`p${i}`, v]))
+	get intersections(): Record<string, Point> {
+		return Object.fromEntries(Object.values([...this._intersections].map(([k, v]) => [`p${k}`, v.point])))
 	}
 
-	private findNearbyPoint(target: Point, existingPoints: Point[], distance: number): [number, Point] | null {
+	private findNearbyPoint(target: Point, existingIntersections: Point[], distance: number): [number, Point] | null {
 		const maxDistSq = distance * distance;
 
-		for (let i = 0; i < existingPoints.length; i++) {
-			const dx = existingPoints[i].x - target.x;
-			const dy = existingPoints[i].y - target.y;
+		for (let i = 0; i < existingIntersections.length; i++) {
+			const dx = existingIntersections[i].x - target.x;
+			const dy = existingIntersections[i].y - target.y;
 			const distSq = dx * dx + dy * dy;
 
 			if (distSq <= maxDistSq) {
-				return [i, existingPoints[i]];
+				return [i, existingIntersections[i]];
 			}
 		}
 		return null;
