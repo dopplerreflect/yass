@@ -27,7 +27,9 @@
 			return angles.forEach((angle) => ot.add(rotateLineAroundOrigin(line, angle - 0)));
 		});
 	}
-	console.log(ot.getIntersection(0));
+	console.log(ot.intersections);
+	console.log(ot.getIntersection(3));
+
 	rotateAndAddLines([
 		[0, 1],
 		[0, 3],

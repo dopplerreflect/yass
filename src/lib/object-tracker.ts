@@ -7,19 +7,18 @@ import {
 	findCircleIntersections,
 } from '@dopplerreflect/geometry';
 
-type IntersectingObject = {
-	type: 'line' | 'circle'
-	index: number,
-	object: Line | Circle
-}
+type IntersectionType = 'line' | 'circle';
+
 type Intersection = {
 	point: Point;
-	of: IntersectingObject[]
+	of: IntersectionType[]
 }
+
 export class ObjectTracker {
 	_lines = new Set<Line>();
 	_circles = new Set<Circle>();
-	_intersections = new Map<number, Intersection>();
+	_intersections = new Map<string, Intersection>();
+	_intersectionsMap = new Map<number, string>();
 
 	add(object: Line): void;
 	add(object: Circle): void;
@@ -58,13 +57,14 @@ export class ObjectTracker {
 		const existingPoints = Object.values([...this._intersections].map(([k, v]) => v.point))
 		const likelyIdenticalPoint = this.findNearbyPoint(object, existingPoints, 1)
 		if (!likelyIdenticalPoint) {
-			this._intersections.set(this._intersections.size, { point: object, of: [] });
+			this._intersectionsMap.set(this._intersections.size, JSON.stringify(object))
+			this._intersections.set(JSON.stringify(object), { point: object, of: [] });
 			// console.log('adding point:', object);
 		}
 	}
 
 	getIntersection(id: number): Point | null {
-		const intersection = this._intersections.get(id)
+		const intersection = this._intersections.get(this._intersectionsMap.get(id)!)
 		return intersection && intersection.point || null
 	}
 
@@ -77,7 +77,8 @@ export class ObjectTracker {
 	}
 
 	get intersections(): Record<string, Point> {
-		return Object.fromEntries(Object.values([...this._intersections].map(([k, v]) => [k, v.point])))
+		// return Object.fromEntries(Object.values([...this._intersections].map(([k, v]) => [k, v.point])))
+		return Object.fromEntries([...this._intersectionsMap].entries().map(([_, [v, k]]) => [v, JSON.parse(k)]))
 	}
 
 	private findNearbyPoint(target: Point, existingIntersections: Point[], distance: number): [number, Point] | null {
