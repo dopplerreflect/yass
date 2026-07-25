@@ -63,6 +63,11 @@ export class ObjectTracker {
 		}
 	}
 
+	getIntersection(id: number): Point | null {
+		const intersection = this._intersections.get(id)
+		return intersection && intersection.point || null
+	}
+
 	get lines(): Line[] {
 		return [...this._lines].map((v) => v);
 	}
@@ -72,7 +77,7 @@ export class ObjectTracker {
 	}
 
 	get intersections(): Record<string, Point> {
-		return Object.fromEntries(Object.values([...this._intersections].map(([k, v]) => [`p${k}`, v.point])))
+		return Object.fromEntries(Object.values([...this._intersections].map(([k, v]) => [k, v.point])))
 	}
 
 	private findNearbyPoint(target: Point, existingIntersections: Point[], distance: number): [number, Point] | null {

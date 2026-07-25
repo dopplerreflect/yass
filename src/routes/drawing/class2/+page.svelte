@@ -8,7 +8,7 @@
 	const width = 1080;
 	const height = 1080;
 
-	const angles = anglesArray(10, 0);
+	const angles = anglesArray(3, 0);
 	const radii = arrayMap(1, (n) => height * 0.25 * phi ** n);
 	const ot = new ObjectTracker();
 	goldenCircles(radii, angles).forEach((c) => ot.add(c));
@@ -22,11 +22,16 @@
 		lines.forEach((input) => {
 			let line: Line | null = null;
 			if (typeof input[0] === 'object' && typeof input[1] === 'object') line = input as Line;
-			else line = input.map((n) => intersections()[`p${n}`]) as Line;
+			// else line = input.map((n) => intersections()[`p${n}`]) as Line;
+			else line = input.map((n) => ot.getIntersection(n as number)) as Line;
 			return angles.forEach((angle) => ot.add(rotateLineAroundOrigin(line, angle - 0)));
 		});
 	}
-
+	console.log(ot.getIntersection(0));
+	rotateAndAddLines([
+		[0, 1],
+		[0, 3],
+	]);
 	// rotateAndAddLines([
 	// 	[50, 53],
 	// 	[50, 9],
@@ -66,7 +71,7 @@
 	<g class="guide">
 		{#each Object.entries(intersections()) as [k, p]}
 			<circle cx={p.x} cy={p.y} r={3} />
-			<text x={p.x} y={p.y} font-size="0.5em">{k}</text>
+			<text x={p.x} y={p.y} font-size="1.5em">{k}</text>
 		{/each}
 	</g>
 </DrSvg>

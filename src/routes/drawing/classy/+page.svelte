@@ -9,6 +9,7 @@
 		phi,
 		pointToString,
 		type Line,
+		type Point,
 	} from '@dopplerreflect/geometry';
 	import { rotateLineAroundOrigin } from '$lib/geometry';
 	import { ObjectTracker } from '$lib/object-tracker';
@@ -37,7 +38,7 @@
 		lines.forEach((input) => {
 			let line: Line | null = null;
 			if (typeof input[0] === 'object' && typeof input[1] === 'object') line = input as Line;
-			else line = input.map((n) => intersections()[`p${n}`]) as Line;
+			else line = input.map((n) => ot.getIntersection(n as number)) as Line;
 			return angles.forEach((angle) => ot.add(rotateLineAroundOrigin(line, angle - 90)));
 		});
 	}
@@ -66,7 +67,7 @@
 	type PathSegments = (string | number)[];
 	function segmentsToPath(segments: PathSegments) {
 		return segments
-			.map((s) => (typeof s === 'string' ? s : pointToString(intersections()[`p${s}`])))
+			.map((s) => (typeof s === 'string' ? s : pointToString(ot.getIntersection(s) as Point)))
 			.join(' ');
 	}
 	// prettier ignore
@@ -148,6 +149,7 @@
 		207,
 		'Z',
 	];
+
 	const maskPath = segmentsToPath([
 		'M',
 		155,
