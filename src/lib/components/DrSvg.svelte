@@ -59,6 +59,7 @@
 		ArrowDown: () => pan(0, 0.1),
 		ArrowUp: () => pan(0, -0.1),
 		Home: () => goto('/'),
+		S: postSVG,
 	};
 
 	function handleKey(event: KeyboardEvent) {
@@ -73,7 +74,7 @@
 	}
 
 	onMount(() => {
-		postSVG();
+		// postSVG();
 		document.addEventListener('keydown', handleKey);
 		return () => document.removeEventListener('keydown', handleKey);
 	});
