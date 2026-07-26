@@ -38,7 +38,7 @@
 		lines.forEach((input) => {
 			let line: Line | null = null;
 			if (typeof input[0] === 'object' && typeof input[1] === 'object') line = input as Line;
-			else line = input.map((n) => ot.getIntersection(n as number)) as Line;
+			else line = input.map((n) => ot.getIntersectionPoint(n as number)) as Line;
 			return angles.forEach((angle) => ot.add(rotateLineAroundOrigin(line, angle - 90)));
 		});
 	}
@@ -67,7 +67,7 @@
 	type PathSegments = (string | number)[];
 	function segmentsToPath(segments: PathSegments) {
 		return segments
-			.map((s) => (typeof s === 'string' ? s : pointToString(ot.getIntersection(s) as Point)))
+			.map((s) => (typeof s === 'string' ? s : pointToString(ot.getIntersectionPoint(s) as Point)))
 			.join(' ');
 	}
 	// prettier ignore

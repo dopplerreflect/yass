@@ -31,14 +31,14 @@
 		[50, 53],
 		[59, 54],
 	]);
-	console.log(ot.getIntersection(87)!.of);
+	console.log(ot.getIntersection(4)!.of);
 	rotateAndAddLines([
 		[50, 53],
 		[50, 9],
-		[59, 54],
-		[199, 169],
-		[113, 63],
+		[171, 97],
+		[168, 131],
 	]);
+	ot.filter = ['line', 'line'];
 	console.log(Object.entries(intersections()).length);
 </script>
 
@@ -53,7 +53,7 @@
 				stroke: #808080;
 			}
 			.guide {
-				fill: yellow;
+				fill: none;
 			}
 		</style>
 	</defs>
@@ -71,7 +71,7 @@
 	<g class="guide">
 		{#each Object.entries(intersections()) as [k, p]}
 			<circle cx={p.x} cy={p.y} r={3} />
-			<text x={p.x} y={p.y} font-size="1.5em">{k}</text>
+			<text x={p.x} y={p.y} font-size="1.0em">{k}</text>
 		{/each}
 	</g>
 </DrSvg>
