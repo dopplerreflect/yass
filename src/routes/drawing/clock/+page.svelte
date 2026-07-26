@@ -4,6 +4,9 @@
 	import DrSvg from '$lib/components/DrSvg.svelte';
 	import { ObjectTracker } from '$lib/object-tracker';
 	import { anglesArray, arrayMap, goldenCircles, phi, pointToString, type Point } from '@dopplerreflect/geometry';
+	import { findCentroid } from '@dopplerreflect/geometry';
+	import chroma from 'chroma-js';
+	const oklch = chroma.oklch;
 	const width = 1080;
 	const height = 1080;
 	const r = height * 0.2325;
@@ -15,9 +18,15 @@
 	const a = (radius: number, bits: string) => `A${radius} ${radius} ${bits}`;
 	type PathSegments = (string | number)[];
 	function segmentsToPath(segments: PathSegments) {
-		return segments
+		const boundingCoordsAll = segments.filter((e) => typeof e === 'number').map((n) => ot.getIntersectionPoint(n)!);
+		const boundingCoords = boundingCoordsAll.slice(0, boundingCoordsAll.length - 1);
+		const centroid = findCentroid(boundingCoords);
+		const radius = Math.hypot(centroid.x, centroid.y);
+		const path = segments
 			.map((s) => (typeof s === 'string' ? s : pointToString(ot.getIntersectionPoint(s) as Point)))
 			.join(' ');
+
+		return { path, centroid, radius };
 	}
 	const a00 = a(r0, '0 0 0');
 	const a01 = a(r0, '0 0 1');
@@ -44,6 +53,8 @@
 		['M', 506, `${a01}`, 52, `${a21}`, 41, `${a20}`, 36, `${a00}`, 491, `${a10}`, 506, 'Z'],
 	];
 	const paths = pathDefs.map((pathDef) => segmentsToPath(pathDef));
+	const maxRadius = Math.max(...paths.map((p) => Math.hypot(p.centroid.x, p.centroid.y)));
+	const hueFactor = maxRadius / 360;
 </script>
 
 <DrSvg {...{ width, height }}>
@@ -52,8 +63,9 @@
 			<feMorphology operator="erode" radius="1" />
 		</filter>
 		<g id="paths">
-			{#each paths as d}
-				<path {d} fill="#200040" filter="url(#shrink)" />
+			{#each paths as { path: d, centroid: c, radius }}
+				<path {d} fill={oklch(1, 0.37, hueFactor * radius).hex()} filter="url(#shrink)" />
+				<circle cx={c.x} cy={c.y} r={3} fill="none" />
 			{/each}
 		</g>
 	</defs>
