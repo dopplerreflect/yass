@@ -17,7 +17,7 @@
 	import chroma from 'chroma-js';
 	const oklch = chroma.oklch;
 	const hue = 60;
-	const width = 1920;
+	const width = 1080;
 	const height = 1080;
 
 	const baseRadius = height / 4;
