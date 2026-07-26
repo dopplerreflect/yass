@@ -8,7 +8,7 @@
 	const width = 1080;
 	const height = 1080;
 
-	const angles = anglesArray(3, 0);
+	const angles = anglesArray(10, 0);
 	const radii = arrayMap(1, (n) => height * 0.25 * phi ** n);
 	const ot = new ObjectTracker();
 	goldenCircles(radii, angles).forEach((c) => ot.add(c));
@@ -23,24 +23,22 @@
 			let line: Line | null = null;
 			if (typeof input[0] === 'object' && typeof input[1] === 'object') line = input as Line;
 			// else line = input.map((n) => intersections()[`p${n}`]) as Line;
-			else line = input.map((n) => ot.getIntersection(n as number)) as Line;
+			else line = input.map((n) => ot.getIntersectionPoint(n as number)) as Line;
 			return angles.forEach((angle) => ot.add(rotateLineAroundOrigin(line, angle - 0)));
 		});
 	}
-	console.log(ot.intersections);
-	console.log(ot.getIntersection(3));
-
 	rotateAndAddLines([
-		[0, 1],
-		[0, 3],
+		[50, 53],
+		[59, 54],
 	]);
-	// rotateAndAddLines([
-	// 	[50, 53],
-	// 	[50, 9],
-	// 	[59, 54],
-	// 	[199, 169],
-	// 	[113, 63],
-	// ]);
+	console.log(ot.getIntersection(87)!.of);
+	rotateAndAddLines([
+		[50, 53],
+		[50, 9],
+		[59, 54],
+		[199, 169],
+		[113, 63],
+	]);
 	console.log(Object.entries(intersections()).length);
 </script>
 
