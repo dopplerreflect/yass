@@ -9,6 +9,7 @@
 		phi,
 		pointToString,
 		type Line,
+		type Point,
 	} from '@dopplerreflect/geometry';
 	import { ObjectTracker } from '$lib/object-tracker';
 	import { rotateLineAroundOrigin } from '$lib/geometry';
