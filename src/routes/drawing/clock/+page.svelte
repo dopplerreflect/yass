@@ -3,7 +3,15 @@
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
 	import { ObjectTracker } from '$lib/object-tracker';
-	import { anglesArray, arrayMap, goldenCircles, phi, pointToString, type Point } from '@dopplerreflect/geometry';
+	import {
+		anglesArray,
+		arrayMap,
+		goldenCircles,
+		phi,
+		pointToString,
+		radialPointString,
+		type Point,
+	} from '@dopplerreflect/geometry';
 	import { findCentroid } from '@dopplerreflect/geometry';
 	import chroma from 'chroma-js';
 	const oklch = chroma.oklch;
@@ -88,6 +96,42 @@
 </script>
 
 <DrSvg {...{ width, height }}>
+	<script>
+    // <![CDATA[
+    window.addEventListener('DOMContentLoaded', () => {
+      const d = document, 
+      mh = d.getElementById('m'), 
+      sh = d.getElementById('s'), 
+      dh = d.getElementById('d'), 
+      hh = d.getElementById('h'), 
+      z = (n) => { 
+        return n.toString().length === 1 ? `0${n}` : n; 
+      }, 
+      updateClock = () => { 
+        const d = new Date(), 
+        [ms, s, m, h] = [d.getMilliseconds(), d.getSeconds(), d.getMinutes(), d.getHours()]; 
+        console.log(m)
+        try {
+        sh.style.transform = `rotate(${6 * s + .006 * ms}deg)`; 
+        mh.style.transform = `rotate(${6 * m + 0.1 * s}deg)`; 
+        hh.style.transform = `rotate(${30 * (h % 12) + 0.5 * m}deg)`; 
+        // dh.innerHTML = `${z(h)}:${z(m)}:${z(s)}`; 
+        } catch { e => console.log(e)}
+        
+        let i = requestAnimationFrame(updateClock); 
+      }, 
+      handleVisibilityChange = () => { 
+        switch (d.visibilityState) { 
+          case 'visible': i = setInterval(updateClock, 1000); break; 
+          case 'hidden': clearInterval(i); break; 
+          default: break; 
+        } 
+      }; 
+      let i = requestAnimationFrame(updateClock); 
+      d.addEventListener('visibilitychange', handleVisibilityChange); 
+    });
+    ]]>
+	</script>
 	<defs>
 		<filter id="shrink">
 			<feMorphology operator="erode" radius="1" />
@@ -116,9 +160,13 @@
 						? oklch(1, 0.37, 90).hex()
 						: i === 22
 							? oklch(1, 0.37, 150).hex()
-							: [16, 17, 18, 21, 23, 32].includes(i)
-								? oklch(1 - lightFactor * (radius - minRadius), 0.37, 30 + hueFactor * (radius - minRadius)).hex()
-								: oklch(0.85 - lightFactor * (radius - minRadius), 0.37, 30 + hueFactor * (radius - minRadius)).hex()}
+							: [6, 7, 8, 9, 10, 11, 13, 14, 16, 17, 18, 21, 23, 32].includes(i)
+								? oklch(
+										1 - lightFactor * (radius - minRadius) * 0.9,
+										0.185,
+										30 + hueFactor * (radius - minRadius),
+									).hex()
+								: oklch(0.9 - lightFactor * (radius - minRadius), 0.37, 30 + hueFactor * (radius - minRadius)).hex()}
 					filter="url(#shrink)"
 				/>
 			{/each}
@@ -141,4 +189,8 @@
 			<text {...{ x, y }} fill="none" font-size="0.125em">{i}</text>
 		{/each}
 	</g>
+	<text id="d">dh</text>
+	<path id="s" d={`M0 0 ${radialPointString(-90, r0 * 2)}'Z'`} stroke="white" stroke-width="5" />
+	<path id="m" d={`M0 0 ${radialPointString(-90, r0 * 2)}'Z'`} stroke="white" stroke-width="5" />
+	<path id="h" d={`M0 0 ${radialPointString(-90, r0 * 2)}'Z'`} stroke="white" stroke-width="5" />
 </DrSvg>
