@@ -93,45 +93,53 @@
 	const minRadius = Math.min(...pathRadii);
 	const hueFactor = 330 / maxRadius;
 	const lightFactor = 0.85 / (maxRadius - minRadius);
+	const clockMechanism = `
+		window.addEventListener('DOMContentLoaded', () => {
+			const d = document,
+				mh = d.getElementById('m'),
+				sh = d.getElementById('s'),
+				dh = d.getElementById('d'),
+				hh = d.getElementById('h'),
+				z = (n) => {
+					return n.toString().length === 1 ? "0" + n.toString() : n;
+				},
+				updateClock = () => {
+					const d = new Date(),
+						[ms, s, m, h] = [d.getMilliseconds(), d.getSeconds(), d.getMinutes(), d.getHours()];
+					console.log(m);
+					try {
+						sh.style.transform = "rotate(" + (6 * s + 0.006 * ms) + "deg)"
+						mh.style.transform = "rotate(" + (6 * m + 0.1 * s) + "deg)";
+						hh.style.transform = "rotate(" + (30 * (h % 12) + 0.5 * m) + "deg)";
+						dh.innerHTML = z(h) + ":" + z(m) + ":" + z(s);
+					} catch {
+						(e) => console.log(e);
+					}
+
+					let i = requestAnimationFrame(updateClock);
+				},
+				handleVisibilityChange = () => {
+					switch (d.visibilityState) {
+						case 'visible':
+							i = setInterval(updateClock, 1000);
+							break;
+						case 'hidden':
+							clearInterval(i);
+							break;
+						default:
+							break;
+					}
+				};
+			let i = requestAnimationFrame(updateClock);
+			d.addEventListener('visibilitychange', handleVisibilityChange);
+		});
+		`;
 </script>
 
 <DrSvg {...{ width, height }}>
-	<script>
-    // <![CDATA[
-    window.addEventListener('DOMContentLoaded', () => {
-      const d = document, 
-      mh = d.getElementById('m'), 
-      sh = d.getElementById('s'), 
-      dh = d.getElementById('d'), 
-      hh = d.getElementById('h'), 
-      z = (n) => { 
-        return n.toString().length === 1 ? `0${n}` : n; 
-      }, 
-      updateClock = () => { 
-        const d = new Date(), 
-        [ms, s, m, h] = [d.getMilliseconds(), d.getSeconds(), d.getMinutes(), d.getHours()]; 
-        console.log(m)
-        try {
-        sh.style.transform = `rotate(${6 * s + .006 * ms}deg)`; 
-        mh.style.transform = `rotate(${6 * m + 0.1 * s}deg)`; 
-        hh.style.transform = `rotate(${30 * (h % 12) + 0.5 * m}deg)`; 
-        // dh.innerHTML = `${z(h)}:${z(m)}:${z(s)}`; 
-        } catch { e => console.log(e)}
-        
-        let i = requestAnimationFrame(updateClock); 
-      }, 
-      handleVisibilityChange = () => { 
-        switch (d.visibilityState) { 
-          case 'visible': i = setInterval(updateClock, 1000); break; 
-          case 'hidden': clearInterval(i); break; 
-          default: break; 
-        } 
-      }; 
-      let i = requestAnimationFrame(updateClock); 
-      d.addEventListener('visibilitychange', handleVisibilityChange); 
-    });
-    ]]>
-	</script>
+	<svelte:element this={"script"} type="text/javascript">
+		{@html clockMechanism}
+	</svelte:element>
 	<defs>
 		<filter id="shrink">
 			<feMorphology operator="erode" radius="1" />
@@ -189,7 +197,7 @@
 			<text {...{ x, y }} fill="none" font-size="0.125em">{i}</text>
 		{/each}
 	</g>
-	<text id="d">dh</text>
+	<text id="d" x={-width / 2} y={height / 2} font-size="3em" fill="yellow">dh</text>
 	<path id="s" d={`M0 0 ${radialPointString(-90, r0 * 2)}'Z'`} stroke="white" stroke-width="5" />
 	<path id="m" d={`M0 0 ${radialPointString(-90, r0 * 2)}'Z'`} stroke="white" stroke-width="5" />
 	<path id="h" d={`M0 0 ${radialPointString(-90, r0 * 2)}'Z'`} stroke="white" stroke-width="5" />
