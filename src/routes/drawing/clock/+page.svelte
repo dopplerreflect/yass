@@ -80,9 +80,11 @@
 		['M', 20, `${a00}`, 354, `${a21}`, 87, `${a00}`, 20, 'Z'],
 	];
 	const paths = pathDefs.map((pathDef) => segmentsToPath(pathDef));
-	const maxRadius = Math.max(...paths.map((p) => Math.hypot(p.centroid.x, p.centroid.y)));
-	const hueFactor = 360 / maxRadius;
-	const lightFactor = 0.95 / maxRadius;
+	const pathRadii = paths.map((p) => Math.hypot(p.centroid.x, p.centroid.y));
+	const maxRadius = Math.max(...pathRadii);
+	const minRadius = Math.min(...pathRadii);
+	const hueFactor = 330 / maxRadius;
+	const lightFactor = 0.85 / (maxRadius - minRadius);
 </script>
 
 <DrSvg {...{ width, height }}>
@@ -90,22 +92,53 @@
 		<filter id="shrink">
 			<feMorphology operator="erode" radius="1" />
 		</filter>
+		<filter id="lighting" x="-20%" y="-20%" width="140%" height="140%">
+			<feMorphology in="SourceAlpha" operator="erode" radius={0}></feMorphology>
+			<feGaussianBlur stdDeviation={4} result="blur" />
+			<feDiffuseLighting in="blur" surfaceScale={2} diffuseConstant="1.5" lighting-color="white" result="light">
+				<feDistantLight azimuth="-90" elevation="10" />
+			</feDiffuseLighting>
+			<feComposite in="SourceGraphic" in2="light" operator="arithmetic" k1="0" k2="1" k3="0.75" k4="0" />
+		</filter>
+		{#each paths as { path: d }, i}
+			<path id={`path-${i}`} {d} />
+		{/each}
+		<mask id={`path-mask`}>
+			{#each Object.entries(ot.circles) as [_, { x, y, r }]}
+				<circle cx={x} cy={y} {r} fill="white" />
+			{/each}
+		</mask>
 		<g id="paths">
-			{#each paths as { path: d, centroid: c, radius }}
-				<path {d} fill={oklch(1 - lightFactor * radius, 0.37, hueFactor * radius).hex()} filter="url(#shrink)" />
-				<circle cx={c.x} cy={c.y} r={3} fill="none" />
+			{#each paths as { radius }, i}
+				<use
+					href={`#path-${i}`}
+					fill={[34, 35, 36, 38, 40].includes(i)
+						? oklch(1, 0.37, 90).hex()
+						: i === 22
+							? oklch(1, 0.37, 150).hex()
+							: [16, 17, 18, 21, 23, 32].includes(i)
+								? oklch(1 - lightFactor * (radius - minRadius), 0.37, 30 + hueFactor * (radius - minRadius)).hex()
+								: oklch(0.85 - lightFactor * (radius - minRadius), 0.37, 30 + hueFactor * (radius - minRadius)).hex()}
+					filter="url(#shrink)"
+				/>
 			{/each}
 		</g>
 	</defs>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
-	{#each angles as a}
-		<use href="#paths" transform={`rotate(${a})`} />
-	{/each}
-	{#each Object.entries(ot.circles) as [_, { x, y, r }]}
-		<circle cx={x} cy={y} {r} stroke={oklch(0.2, 0.37, 300).hex()} fill="none" />
-	{/each}
-	{#each Object.entries(ot.intersections) as [i, { x, y }]}
-		<circle cx={x} cy={y} r={3} fill="none" />
-		<text {...{ x, y }} fill="none" font-size="0.125em">{i}</text>
-	{/each}
+	<g class="paths" filter="url(#lighting)" mask="url(#path-mask)">
+		{#each angles as a}
+			<use href="#paths" transform={`rotate(${a})`} />
+		{/each}
+	</g>
+	<g class="circles">
+		{#each Object.entries([]) as [_, { x, y, r }]}
+			<circle cx={x} cy={y} {r} stroke={oklch(0.2, 0.37, 300).hex()} fill="none" />
+		{/each}
+	</g>
+	<g class="guide">
+		{#each Object.entries(ot.intersections) as [i, { x, y }]}
+			<circle cx={x} cy={y} r={3} fill="none" />
+			<text {...{ x, y }} fill="none" font-size="0.125em">{i}</text>
+		{/each}
+	</g>
 </DrSvg>
