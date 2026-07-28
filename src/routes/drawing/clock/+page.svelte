@@ -95,7 +95,7 @@
 	];
 	const paths = pathDefs.map((pathDef) => segmentsToPath(pathDef));
 	const secondHandPath = segmentsToPath(['M', 43, `${a00}`, 412, `${a01}`, 504, `${a01}`, 506, `${a00}`, 43, 'Z']);
-	const hourHandPath = segmentsToPath([
+	const minuteHandPath = segmentsToPath([
 		'M',
 		354,
 		`${a00}`,
@@ -110,7 +110,7 @@
 		354,
 		'Z',
 	]);
-	const minuteHandPath = segmentsToPath(['M', 504, `${a10}`, 502, `${a01}`, 470, `${a01}`, 471, `${a10}`, 504, 'Z']);
+	const hourHandPath = segmentsToPath(['M', 504, `${a10}`, 502, `${a01}`, 470, `${a01}`, 471, `${a10}`, 504, 'Z']);
 	const pathRadii = paths.map((p) => Math.hypot(p.centroid.x, p.centroid.y));
 	const maxRadius = Math.max(...pathRadii);
 	const minRadius = Math.min(...pathRadii);
