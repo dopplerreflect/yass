@@ -30,8 +30,7 @@
 	const r = Object.fromEntries(radii.map((r, i) => [`r${i}`, r])) as Record<string, number>;
 	const starAngles = [...Array(5).keys()].map((k) => k * 72 - 90);
 	const starLines = starAngles.map(
-		(a, i) =>
-			[radialPoint(a, r.r0), radialPoint(starAngles[(i + 2) % starAngles.length], r.r0)] as Line,
+		(a, i) => [radialPoint(a, r.r0), radialPoint(starAngles[(i + 2) % starAngles.length], r.r0)] as Line,
 	);
 	const plines = starLines.map((s) => parallelLinesToViewBox(s, sr, viewBox)).flat();
 	const l = Object.fromEntries(plines.map((l, i) => [`l${i}`, l]));
@@ -102,10 +101,7 @@
 		`M${is.i36} ${is.i37} ${is.i6}Z`,
 		`M${is.i38} ${is.i39} ${is.i40} ${is.i10} ${is.i41}Z`,
 	].join('');
-	const dpath = [
-		`M${is.i15}A${r.r4} ${r.r4} 0 1 1 ${is.i14}Z`,
-		`M${is.i17}A${r.r5} ${r.r5} 0 1 1 ${is.i16}Z`,
-	].join('');
+	const dpath = [`M${is.i15}A${r.r4} ${r.r4} 0 1 1 ${is.i14}Z`, `M${is.i17}A${r.r5} ${r.r5} 0 1 1 ${is.i16}Z`].join('');
 	const rpath = [
 		`M${is.i0}`,
 		`A${r.r6} ${r.r6} 0 1 1 ${is.i1}`,
@@ -121,7 +117,7 @@
 </script>
 
 <DrSvg {...{ width, height }}>
-	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="#808080" />
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="white" />
 	<g id="circles">
 		<path d={circle0path} fill-rule="evenodd" />
 		<path d={circle1path} fill-rule="evenodd" />
@@ -132,10 +128,10 @@
 	<path d={rpath} fill="gold" fill-rule="evenodd" />
 	<g id="guide" display="block">
 		{#each starLines as l}
-			<line x1={l[0].x} y1={l[0].y} x2={l[1].x} y2={l[1].y} stroke="white" />
+			<line x1={l[0].x} y1={l[0].y} x2={l[1].x} y2={l[1].y} stroke="#cccccc" />
 		{/each}
 		{#each Object.entries(r) as [k, v]}
-			<circle r={v} stroke="white" fill="none" />
+			<circle r={v} stroke="*cccccc" fill="none" />
 			<text
 				x={radialPoint(0, v).x}
 				y={radialPoint(0, v).y}
@@ -145,7 +141,7 @@
 			>
 		{/each}
 		{#each Object.entries(a) as [k, v]}
-			<path d={`M0 0 ${radialPointString(v, r.r0)}`} stroke="white" />
+			<path d={`M0 0 ${radialPointString(v, r.r0)}`} stroke="#cccccc" />
 			<text
 				x={radialPoint(v, r.r0).x}
 				y={radialPoint(v, r.r0 + 10).y}
@@ -155,20 +151,14 @@
 			>
 		{/each}
 		{#each Object.entries(l) as [k, v]}
-			<line x1={v[0].x} y1={v[0].y} x2={v[1].x} y2={v[1].y} stroke="white" />
-			<text
-				x={midpoint(v).x}
-				y={midpoint(v).y - 20}
-				fill="yellow"
-				text-anchor="middle"
-				alignment-baseline="middle">{k}</text
+			<line x1={v[0].x} y1={v[0].y} x2={v[1].x} y2={v[1].y} stroke="#cccccc" />
+			<text x={midpoint(v).x} y={midpoint(v).y - 20} fill="yellow" text-anchor="middle" alignment-baseline="middle"
+				>{k}</text
 			>
 		{/each}
 		{#each Object.entries(i) as [k, v]}
 			<circle cx={v!.x} cy={v!.y} r={12} fill="black" />
-			<text x={v!.x} y={v!.y + 5} fill="yellow" text-anchor="middle" alignment-baseline="middle"
-				>{k}</text
-			>
+			<text x={v!.x} y={v!.y + 5} fill="yellow" text-anchor="middle" alignment-baseline="middle">{k}</text>
 		{/each}
 	</g>
 </DrSvg>
