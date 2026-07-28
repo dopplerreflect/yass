@@ -9,7 +9,9 @@
 		goldenCircles,
 		phi,
 		pointToString,
+		radialPoint,
 		radialPointString,
+		type Circle,
 		type Point,
 	} from '@dopplerreflect/geometry';
 	import { findCentroid } from '@dopplerreflect/geometry';
@@ -19,8 +21,12 @@
 	const height = 1080;
 	const r = height * 0.2325;
 	const angles = anglesArray(12);
+	const angles60 = anglesArray(60);
 	const radii = arrayMap(3, (n) => r * phi ** n);
 	const [r0, r1, r2] = radii;
+	const tickCircles: Point[] = [r0 * Math.sqrt(3), r0]
+		.map((r) => angles60.map((a) => ({ ...radialPoint(a, r) })))
+		.flat();
 	const ot = new ObjectTracker();
 	goldenCircles(radii, angles).forEach((circle) => ot.add(circle));
 	const a = (radius: number, bits: string) => `A${radius} ${radius} ${bits}`;
@@ -88,6 +94,23 @@
 		['M', 20, `${a00}`, 354, `${a21}`, 87, `${a00}`, 20, 'Z'],
 	];
 	const paths = pathDefs.map((pathDef) => segmentsToPath(pathDef));
+	const secondHandPath = segmentsToPath(['M', 43, `${a00}`, 412, `${a01}`, 504, `${a01}`, 506, `${a00}`, 43, 'Z']);
+	const hourHandPath = segmentsToPath([
+		'M',
+		354,
+		`${a00}`,
+		359,
+		`${a01}`,
+		43,
+		`${a01}`,
+		414,
+		`${a00}`,
+		87,
+		`${a20}`,
+		354,
+		'Z',
+	]);
+	const minuteHandPath = segmentsToPath(['M', 504, `${a10}`, 502, `${a01}`, 470, `${a01}`, 471, `${a10}`, 504, 'Z']);
 	const pathRadii = paths.map((p) => Math.hypot(p.centroid.x, p.centroid.y));
 	const maxRadius = Math.max(...pathRadii);
 	const minRadius = Math.min(...pathRadii);
@@ -187,18 +210,23 @@
 		{/each}
 	</g>
 	<g class="circles">
-		{#each Object.entries([]) as [_, { x, y, r }]}
+		{#each Object.entries(ot.circles) as [_, { x, y, r }]}
 			<circle cx={x} cy={y} {r} stroke={oklch(0.2, 0.37, 300).hex()} fill="none" />
 		{/each}
 	</g>
 	<g class="guide">
 		{#each Object.entries(ot.intersections) as [i, { x, y }]}
 			<circle cx={x} cy={y} r={3} fill="none" />
-			<text {...{ x, y }} fill="none" font-size="0.125em">{i}</text>
+			<text {...{ x, y }} fill="yellow" font-size="0.125em">{i}</text>
 		{/each}
 	</g>
 	<text id="d" x={-width / 2} y={height / 2} font-size="3em" fill="yellow">dh</text>
-	<path id="s" d={`M0 0 ${radialPointString(-90, r0 * 2)}'Z'`} stroke="white" stroke-width="5" />
-	<path id="m" d={`M0 0 ${radialPointString(-90, r0 * 2)}'Z'`} stroke="white" stroke-width="5" />
-	<path id="h" d={`M0 0 ${radialPointString(-90, r0 * 2)}'Z'`} stroke="white" stroke-width="5" />
+	<g class="clock" stroke="black" transform-origin="0 0">
+		{#each tickCircles as c}
+			<circle cx={c.x} cy={c.y} r={r2 * phi ** 6} fill="white" />
+		{/each}
+		<path id="s" d={secondHandPath.path} stroke="white" fill="#00000080" stroke-width="1" />
+		<path id="m" d={minuteHandPath.path} stroke="white" fill="#00000080" stroke-width="1" />
+		<path id="h" d={hourHandPath.path} stroke="white" fill="#00000080" stroke-width="1" />
+	</g>
 </DrSvg>
