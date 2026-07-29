@@ -24,10 +24,13 @@
 		d: `M${radialPointString(0, r, { center: { x, y } })}A${r} ${r} 0 1 1 ${radialPointString(359.9, r, { center: { x, y } })}Z`,
 	}));
 
-	const _pathEls: (SVGPathElement | null)[] = [];
+	type PathElement = SVGPathElement | null;
+	const _pathEls: PathElement[] = [];
+	let _compassEl: PathElement;
 
-	function animatePath(pathIndex: number, duration = 1000): Promise<void> {
+	function animatePath(pathIndex: number, duration = 2000): Promise<void> {
 		return new Promise<void>((resolve) => {
+			const { x, y } = circles[pathIndex];
 			// TypeScript Type Guard: narrows type from 'SVGPathElement | null' to 'SVGPathElement'
 			const path = _pathEls[pathIndex];
 			if (!path) {
@@ -45,8 +48,10 @@
 			// 2. Type 'now' as DOMHighResTimeStamp for requestAnimationFrame compatibility
 			function step(now: DOMHighResTimeStamp) {
 				const progress = Math.min((now - startTime) / duration, 1);
-				path!.style.strokeDashoffset = (length * (1 - progress)).toString();
-
+				const dashOffset = length * (1 - progress);
+				const { x: tox, y: toy } = path?.getPointAtLength(length - dashOffset) as DOMPoint;
+				path!.style.strokeDashoffset = dashOffset.toString();
+				_compassEl?.setAttribute('d', `M${x} ${y} ${tox} ${toy}`);
 				if (progress < 1) {
 					requestAnimationFrame(step);
 				} else {
@@ -60,7 +65,9 @@
 
 	onMount(async () => {
 		for (let i = 0; i < paths.length; i++) {
+			_compassEl && _compassEl.setAttribute('d', '');
 			await animatePath(i);
+			_compassEl && _compassEl.setAttribute('d', '');
 		}
 	});
 </script>
@@ -72,4 +79,5 @@
 			<path bind:this={_pathEls[i]} {...{ id, d }} class={classes ? classes.join(' ') : ''} stroke-dasharray="0 100%" />
 		{/each}
 	</g>
+	<path bind:this={_compassEl} id="compass" d={`M0 0 ${radialPointString(0, r0)}`} stroke="white" />
 </DrSvg>
