@@ -13,14 +13,14 @@ export const POST: RequestHandler = async ({ request }) => {
 	const braveCommand = `brave --headless --window-size=${width},${height} --screenshot=/tmp/${name}.webp file:///home/doppler/Code/yass/static/drawings/svg/${name}.svg`;
 	console.log(braveCommand);
 
-	await runCommand(braveCommand);
+	const braveResult = await runCommand(braveCommand);
 
 	// const magickCommand = `magick rsvg:/tmp/${name}.svg -gravity center -crop '%[fx:min(w,h)]x%[fx:min(w,h)]+0x0' -resize 512x ./static/drawings/webp/${name}.webp`;
 	const magickCommand = `magick /tmp/${name}.webp -gravity center -crop '%[fx:min(w,h)]x%[fx:min(w,h)]+0x0' -resize 512x ./static/drawings/webp/${name}.webp`;
 	console.log(magickCommand);
 
-	await runCommand(magickCommand);
+	const magickResult = await runCommand(magickCommand);
 
 	console.log('done rendering');
-	return new Response(JSON.stringify('whatever'));
+	return new Response(JSON.stringify({ braveResult, magickResult }));
 };

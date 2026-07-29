@@ -31,6 +31,8 @@
 			if (!response.ok) {
 				console.error('Failed to save SVG:', await response.text());
 			}
+			const result = await response.text();
+			console.log(result);
 		} catch (error) {
 			console.error('Error posting SVG:', error);
 		}
