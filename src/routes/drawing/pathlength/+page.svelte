@@ -31,15 +31,17 @@
 		circles.push({ ...radialPoint(a, r0 * 2), r: r0 });
 	});
 	const paths: Path[] = [
-		{ id: 'centerline-0', classes: ['line', 'guide'], d: `M${-width / 2} 0 ${width / 2} 0` },
-		...circles.map(({ x, y, r }, i) => ({
-			id: `circle-${i}`,
-			classes: ['circle'],
-			type: 'circle',
-			d: `M${radialPointString(0, r, { center: { x, y } })}A${r} ${r} 0 1 1 ${radialPointString(359.9, r, { center: { x, y } })}Z`,
-			x,
-			y,
-		})),
+		{ type: 'line', id: 'centerline-0', classes: ['guide'], d: `M${-width / 2} 0 ${width / 2} 0` } as Path,
+		...circles.map(
+			({ x, y, r }, i) =>
+				({
+					id: `circle-${i}`,
+					type: 'circle',
+					d: `M${radialPointString(0, r, { center: { x, y } })}A${r} ${r} 0 1 1 ${radialPointString(359.9, r, { center: { x, y } })}Z`,
+					x,
+					y,
+				}) as Path,
+		),
 	].flat();
 
 	type PathElement = SVGPathElement | null;
@@ -57,9 +59,6 @@
 			}
 			const length = pathEl.getTotalLength();
 
-			pathEl.style.strokeDasharray = length.toString();
-			pathEl.style.strokeDashoffset = length.toString(); // Initialize offset so it starts hidden
-
 			const startTime = performance.now();
 
 			// 2. Type 'now' as DOMHighResTimeStamp for requestAnimationFrame compatibility
@@ -67,7 +66,7 @@
 				const progress = Math.min((now - startTime) / duration, 1);
 				const dashOffset = length * (1 - progress);
 				const { x: tox, y: toy } = pathEl?.getPointAtLength(length - dashOffset) as DOMPoint;
-				pathEl!.style.strokeDashoffset = dashOffset.toString();
+				pathEl!.style.strokeDasharray = `${length - dashOffset} ${dashOffset}`;
 				if (type === 'circle') _compassEl?.setAttribute('d', `M${x} ${y} ${tox} ${toy}`);
 				if (progress < 1) {
 					requestAnimationFrame(step);
