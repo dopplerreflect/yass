@@ -32,9 +32,9 @@ JJDESCRIPTION=$(jj log --color=never -r $REV -G -T 'self.description()')
 echo $JJCHANGEID
 echo $JJDESCRIPTION
 
-OUTPATH="$OUTPUT_DIR/$1-$COUNT-$JJCHANGEID.png"
+OUTPATH="$OUTPUT_DIR/$1-$COUNT-$JJCHANGEID.webp"
 
 echo "Will write $OUTPATH"
 
-magick $SVGPATH -set exif:ImageDescription "jj_change_id: $JJCHANGEID jj_description: $JJDESCRIPTION" $OUTPATH
+magick $SVGPATH -quality 100 -set exif:ImageDescription "jj_change_id: $JJCHANGEID jj_description: $JJDESCRIPTION" $OUTPATH
  
