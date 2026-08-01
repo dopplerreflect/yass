@@ -68,25 +68,43 @@
 	}
 
 	const petalPath = segmentsToPath(['M', 13, a1, 6, a0, 15, 'L', 43, 4, a0, 2, a1, 13, 'Z']);
+	const starArmPath = segmentsToPath(['M', 1, 53, 65, 11, 'Z', 'M', 0, 44, 57, 17, 'Z']);
 </script>
 
 <DrSvg {...{ width, height }}>
 	<defs>
 		<style>
 			.guide {
-				stroke: #404080;
+				stroke: #400080;
 			}
 			text {
 				display: none;
 			}
 		</style>
-		<path id="petalPath" d={petalPath} stroke="white" fill="#404080" />
+		<linearGradient id="starArmGradient" gradientTransform="rotate(90)">
+			<stop offset="0" stop-color="#ff8000" />
+			<stop offset="1" stop-color="#ff800000" />
+		</linearGradient>
+		<linearGradient id="petalGradient">
+			<stop offset="0" stop-color="#40808090" />
+			<stop offset="0.38" stop-color="#40008090" />
+			<stop offset="0.5" stop-color="#6000a090" />
+			<stop offset="0.62" stop-color="#40008090" />
+			<stop offset="1" stop-color="#40808090" />
+		</linearGradient>
+		<filter id="glow" x="-250%" y="-250%" width="500%" height="500%">
+			<feMorphology operator="dilate" radius="3" />
+			<feGaussianBlur stdDeviation="4" />
+			<feMerge>
+				<feMergeNode />
+				<feMergeNode in="SourceGraphic" />
+			</feMerge>
+		</filter>
+		<path id="petalPath" d={petalPath} stroke="none" fill="url(#petalGradient)" />
+		<path id="starArmPath" d={starArmPath} stroke="none" fill="url(#starArmGradient)" />
 	</defs>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="#000010" />
-	{#each angles as a}
-		<use href="#petalPath" transform={`rotate(${a + 18})`} />
-	{/each}
-	<g stroke="white" fill="none">
+	<g display="block" stroke="#400080" fill="none">
 		{#each Object.entries(ot.circles) as [_, { x: cx, y: cy, r }], i}
 			<circle {...{ cx, cy, r }} class={[1, 2, 3, 4, 5].includes(i) ? 'guide' : ''} />
 		{/each}
@@ -96,11 +114,14 @@
 		<g display="block">
 			{#each Object.entries(ot.intersections) as [i, { x, y }]}
 				<text {...{ x, y }} fill="yellow">{i}</text>
+				<circle cx={x} cy={y} r={3} fill="#a060e0" stroke="none" filter="url(#glow)" />
 			{/each}
 		</g>
-		<g id="star" display="block">
-			<polygon points={starPoints({ x: 0, y: 0, r: r2 })} transform="rotate(-18)" />
-			<polygon points={starPoints({ x: 0, y: 0, r })} transform="rotate(-18)" />
-		</g>
 	</g>
+	{#each angles as a}
+		<use href="#petalPath" transform={`rotate(${a + 18})`} />
+	{/each}
+	{#each angles as a}
+		<use href="#starArmPath" transform={`rotate(${a + 18})`} />
+	{/each}
 </DrSvg>
