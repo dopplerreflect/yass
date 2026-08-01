@@ -74,7 +74,7 @@
 		</radialGradient>
 		<linearGradient id="starArmGradient" gradientTransform="rotate(90)">
 			<stop offset="0" stop-color={oklch(0.4, 0.37, 300).hex()} />
-			<stop offset="1" stop-color={oklch(0.0, 0.0925, 300, 0.25).hex()} />
+			<stop offset="1" stop-color={oklch(0.0, 0.0925, 300).hex()} stop-opacity={0.33} />
 		</linearGradient>
 		<linearGradient id="petalGradient" x2="50%" spreadMethod="reflect">
 			{#each stopColors as c, i}
