@@ -12,6 +12,7 @@
 		type Point,
 		type Circle,
 		type Line,
+		arrayMap,
 	} from '@dopplerreflect/geometry';
 	import chroma from 'chroma-js';
 	const oklch = chroma.oklch;
@@ -51,13 +52,10 @@
 	const petalPath = segmentsToPath(['M', 13, a1, 6, a0, 15, 'L', 43, 4, a0, 2, a1, 13, 'Z']);
 	const starArmPath = segmentsToPath(['M', 1, 53, 65, 11, 'Z', 'M', 0, 44, 57, 17, 'Z']);
 
-	const stopColors = [
-		oklch(0.4, 0.37, 90).hex(),
-		oklch(0.55, 0.37, 90).hex(),
-		oklch(0.7, 0.37, 90).hex(),
-		oklch(0.85, 0.37, 90).hex(),
-		oklch(1.0, 0.37, 90).hex(),
-	];
+	const scCount = 5;
+	const stopColors = [...Array(scCount).keys()].map((n, i) =>
+		oklch(0.0 + (1.0 / scCount) * i, 0.37, 240 - (60 / scCount) * i).hex(),
+	);
 </script>
 
 <DrSvg {...{ width, height }}>
@@ -71,12 +69,12 @@
 			}
 		</style>
 		<radialGradient id="bgGradient" r="100%">
-			<stop offset="0" stop-color={oklch(0.4, 0.0925, 270).hex()} />
-			<stop offset="1" stop-color={oklch(0.0, 0.0925, 270).hex()} />
+			<stop offset="0" stop-color={oklch(0.3, 0.0925, 270).hex()} />
+			<stop offset="1" stop-color={oklch(0.0, 0.0, 270).hex()} />
 		</radialGradient>
 		<linearGradient id="starArmGradient" gradientTransform="rotate(90)">
-			<stop offset="0" stop-color={oklch(0.2, 0.37, 300).hex()} />
-			<stop offset="1" stop-color={oklch(0.2, 0.37, 300, 0.1).hex()} />
+			<stop offset="0" stop-color={oklch(0.4, 0.37, 300).hex()} />
+			<stop offset="1" stop-color={oklch(0.0, 0.0925, 300, 0.25).hex()} />
 		</linearGradient>
 		<linearGradient id="petalGradient" x2="50%" spreadMethod="reflect">
 			{#each stopColors as c, i}
@@ -91,11 +89,11 @@
 				<feMergeNode in="SourceGraphic" />
 			</feMerge>
 		</filter>
-		<path id="petalPath" d={petalPath} stroke="none" fill="url(#petalGradient)" fill-opacity="0.85" />
+		<path id="petalPath" d={petalPath} stroke="none" fill="url(#petalGradient)" fill-opacity="0.25" />
 		<path id="starArmPath" d={starArmPath} stroke="none" fill="url(#starArmGradient)" />
 	</defs>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#bgGradient)" />
-	<g display="block" stroke="#400080" fill="none">
+	<g display="block" stroke="#400080" fill="none" filter="url(#glow)">
 		{#each Object.entries(ot.circles) as [_, { x: cx, y: cy, r }], i}
 			<circle {...{ cx, cy, r }} class={[1, 2, 3, 4, 5].includes(i) ? 'guide' : ''} />
 		{/each}
