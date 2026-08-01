@@ -23,8 +23,8 @@
 	const angles = anglesArray(5);
 	const circles: Circle[] = [
 		{ x: 0, y: 0, r },
-		{ x: r, y: 0, r },
-		{ x: r / 2, y: 0, r: (r * Math.sqrt(5)) / 2 },
+		// { x: r, y: 0, r },
+		// { x: r / 2, y: 0, r: (r * Math.sqrt(5)) / 2 },
 		...angles.map((a) => ({ r: r1, ...radialPoint(a, r) })),
 		{ x: 0, y: 0, r: r2 },
 		{ x: 0, y: 0, r: r3 },
@@ -32,29 +32,42 @@
 	];
 	circles.forEach((c) => ot.add(c));
 	const lines: Line[] = [
-		[
-			{ x: -width / 2, y: 0 },
-			{ x: width / 2, y: 0 },
-		],
-		[
-			{ x: r, y: 0 },
-			{ x: r / 2, y: -Math.sqrt(r ** 2 - (r / 2) ** 2) },
-		],
-		[
-			{ x: r / 2, y: -Math.sqrt(r ** 2 - (r / 2) ** 2) },
-			{ x: r / 2, y: Math.sqrt(r ** 2 - (r / 2) ** 2) },
-		],
-		[
-			{ x: r / 2, y: 0 },
-			{ x: 0, y: -r },
-		],
+		// [
+		// 	{ x: -width / 2, y: 0 },
+		// 	{ x: width / 2, y: 0 },
+		// ],
+		// [
+		// 	{ x: r, y: 0 },
+		// 	{ x: r / 2, y: -Math.sqrt(r ** 2 - (r / 2) ** 2) },
+		// ],
+		// [
+		// 	{ x: r / 2, y: -Math.sqrt(r ** 2 - (r / 2) ** 2) },
+		// 	{ x: r / 2, y: Math.sqrt(r ** 2 - (r / 2) ** 2) },
+		// ],
+		// [
+		// 	{ x: r / 2, y: 0 },
+		// 	{ x: 0, y: -r },
+		// ],
 		...angles.map((a) => [{ x: 0, y: 0 }, radialPoint(a, r2)] as Line),
+		...angles.map((a) => [{ x: 0, y: 0 }, radialPoint(a + 36, r3)] as Line),
 	];
 	lines.forEach((l) => ot.add(l));
 	type Path = SVGPathElement | null;
 	let _paths: Path[] = [];
 
 	onMount(() => {});
+
+	const a0 = `A${r1} ${r1} 0 0 0`;
+	const a1 = `A${r1} ${r1} 0 0 1`;
+
+	type PathSegments = (string | number)[];
+	function segmentsToPath(segments: PathSegments) {
+		return segments
+			.map((s) => (typeof s === 'string' ? s : pointToString(ot.getIntersectionPoint(s) as Point)))
+			.join(' ');
+	}
+
+	const petalPath = segmentsToPath(['M', 13, a1, 6, a0, 15, 'L', 43, 4, a0, 2, a1, 13, 'Z']);
 </script>
 
 <DrSvg {...{ width, height }}>
@@ -63,22 +76,31 @@
 			.guide {
 				stroke: #404080;
 			}
+			text {
+				display: none;
+			}
 		</style>
+		<path id="petalPath" d={petalPath} stroke="white" fill="#404080" />
 	</defs>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="#000010" />
+	{#each angles as a}
+		<use href="#petalPath" transform={`rotate(${a + 18})`} />
+	{/each}
 	<g stroke="white" fill="none">
 		{#each Object.entries(ot.circles) as [_, { x: cx, y: cy, r }], i}
-			<circle {...{ cx, cy, r }} class={[1, 2, 3, 4, 5, 6, 7].includes(i) ? 'guide' : ''} />
+			<circle {...{ cx, cy, r }} class={[1, 2, 3, 4, 5].includes(i) ? 'guide' : ''} />
 		{/each}
 		{#each Object.entries(ot.lines) as [_, [p1, p2]], i}
 			<path bind:this={_paths[i]} d={`M${pointToString(p1)} ${pointToString(p2)}`} class="guide" />
 		{/each}
-		<g display="none">
+		<g display="block">
 			{#each Object.entries(ot.intersections) as [i, { x, y }]}
 				<text {...{ x, y }} fill="yellow">{i}</text>
 			{/each}
 		</g>
-		<polygon points={starPoints({ x: 0, y: 0, r: r2 })} transform="rotate(-18)" />
-		<polygon points={starPoints({ x: 0, y: 0, r })} transform="rotate(-18)" />
+		<g id="star" display="block">
+			<polygon points={starPoints({ x: 0, y: 0, r: r2 })} transform="rotate(-18)" />
+			<polygon points={starPoints({ x: 0, y: 0, r })} transform="rotate(-18)" />
+		</g>
 	</g>
 </DrSvg>
