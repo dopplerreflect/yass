@@ -16,7 +16,7 @@
 	import chroma from 'chroma-js';
 	const oklch = chroma.oklch;
 	const ot = new ObjectTracker();
-	const width = 1080;
+	const width = 1920;
 	const height = 1080;
 	const r = 245;
 	const radii = [r, r * 2 * Math.sin(Math.PI / 5), r * PHI, r * phi, r * phi ** 2];
