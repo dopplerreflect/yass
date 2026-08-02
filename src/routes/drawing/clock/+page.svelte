@@ -222,8 +222,20 @@
 	</g>
 	<text id="d" x={-width / 2} y={height / 2} font-size="3em" fill="yellow">dh</text>
 	<g class="clock" stroke="black" transform-origin="0 0">
-		{#each tickCircles as c}
-			<circle cx={c.x} cy={c.y} r={r2 * phi ** 6} fill="white" />
+		{#each tickCircles as c, i}
+			<circle cx={c.x} cy={c.y} r={i % 5 === 0 ? r2 * phi ** 3 : r2 * phi ** 7} fill="white" fill-opacity="0.75" />
+			{#if i % 5 === 0}
+				<text
+					x={c.x}
+					y={c.y + 3}
+					stroke="none"
+					font-size={r2 * phi ** 2}
+					font-weight="bold"
+					dominant-baseline="middle"
+					alignment-baseline="ideographic"
+					text-anchor="middle">{i >= 60 ? i - 60 : i / 5}</text
+				>
+			{/if}
 		{/each}
 		<path id="s" d={secondHandPath.path} stroke="white" fill="#00000080" stroke-width="1" />
 		<path id="m" d={minuteHandPath.path} stroke="white" fill="#00000080" stroke-width="1" />
