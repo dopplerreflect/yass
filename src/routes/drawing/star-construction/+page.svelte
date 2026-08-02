@@ -12,7 +12,6 @@
 		type Point,
 		type Circle,
 		type Line,
-		arrayMap,
 	} from '@dopplerreflect/geometry';
 	import chroma from 'chroma-js';
 	const oklch = chroma.oklch;
@@ -21,7 +20,7 @@
 	const height = 1080;
 	const r = 245;
 	const radii = [r, r * 2 * Math.sin(Math.PI / 5), r * PHI, r * phi, r * phi ** 2];
-	const [r0, r1, r2, r3, r4] = radii;
+	const [_, r1, r2, r3, r4] = radii;
 	const angles = anglesArray(5);
 	const circles: Circle[] = [
 		{ x: 0, y: 0, r },
@@ -52,18 +51,16 @@
 	const petalPath = segmentsToPath(['M', 13, a1, 6, a0, 15, 'L', 43, 4, a0, 2, a1, 13, 'Z']);
 	const starArmPath = segmentsToPath(['M', 1, 53, 65, 11, 'Z', 'M', 0, 44, 57, 17, 'Z']);
 
-	const scCount = 5;
-	const stopColors = [...Array(scCount).keys()].map((n, i) =>
-		oklch(0.0 + (1.0 / scCount) * i, 0.37, 240 - (60 / scCount) * i).hex(),
+	const scCount = 15;
+	const stopColors = [...Array(scCount).keys()].map((i) =>
+		oklch(1.0 - (1.0 / (scCount - 1)) * i, 0.37, 150 + (240 / scCount) * i).hex(),
 	);
+	ot.filter = ['circle', 'circle'];
 </script>
 
 <DrSvg {...{ width, height }}>
 	<defs>
 		<style>
-			.guide {
-				stroke: #400080;
-			}
 			text {
 				display: none;
 			}
@@ -74,13 +71,13 @@
 		</radialGradient>
 		<linearGradient id="starArmGradient" gradientTransform="rotate(90)">
 			<stop offset="0" stop-color={oklch(0.4, 0.37, 300).hex()} />
-			<stop offset="1" stop-color={oklch(0.0, 0.0925, 300).hex()} stop-opacity={0.33} />
+			<stop offset="1" stop-color={oklch(0.0, 0.0925, 300).hex()} stop-opacity={0.0} />
 		</linearGradient>
-		<linearGradient id="petalGradient" x2="50%" spreadMethod="reflect">
+		<radialGradient id="petalRadialGradient" fy="25%">
 			{#each stopColors as c, i}
 				<stop offset={(1 / (stopColors.length - 1)) * i} stop-color={c} />
 			{/each}
-		</linearGradient>
+		</radialGradient>
 		<filter id="glow" x="-250%" y="-250%" width="500%" height="500%">
 			<feMorphology operator="dilate" radius="2" />
 			<feGaussianBlur stdDeviation="3" />
@@ -89,21 +86,23 @@
 				<feMergeNode in="SourceGraphic" />
 			</feMerge>
 		</filter>
-		<path id="petalPath" d={petalPath} stroke="none" fill="url(#petalGradient)" fill-opacity="0.25" />
+		<path id="petalPath" d={petalPath} stroke="none" fill="url(#petalRadialGradient)" fill-opacity="0.5" />
 		<path id="starArmPath" d={starArmPath} stroke="none" fill="url(#starArmGradient)" />
 	</defs>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#bgGradient)" />
-	<g display="block" stroke="#400080" fill="none" filter="url(#glow)">
+	<g display="block" stroke={oklch(0.5, 0.37, 300).hex()} fill="none" filter="url(#glow)">
 		{#each Object.entries(ot.circles) as [_, { x: cx, y: cy, r }], i}
 			<circle {...{ cx, cy, r }} class={[1, 2, 3, 4, 5].includes(i) ? 'guide' : ''} />
 		{/each}
-		{#each Object.entries(ot.lines) as [_, [p1, p2]], i}
-			<path d={`M${pointToString(p1)} ${pointToString(p2)}`} class="guide" />
-		{/each}
+		<g display="none">
+			{#each Object.entries(ot.lines) as [_, [p1, p2]]}
+				<path d={`M${pointToString(p1)} ${pointToString(p2)}`} class="guide" />
+			{/each}
+		</g>
 		<g display="block">
 			{#each Object.entries(ot.intersections) as [i, { x, y }]}
 				<text {...{ x, y }} fill="yellow">{i}</text>
-				<circle cx={x} cy={y} r={1.5} fill="#a060e0" stroke="none" filter="url(#glow)" />
+				<circle cx={x} cy={y} r={1.5} fill={oklch(1, 0.2675, 300).hex()} stroke="none" filter="url(#glow)" />
 			{/each}
 		</g>
 	</g>
