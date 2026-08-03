@@ -8,9 +8,10 @@
 		id: string;
 		size: number;
 		hue?: number;
+		stopColor?: string;
 	};
 	type Props = HexPatternProps;
-	const { id, size, hue }: Props = $props();
+	const { id, size, hue, stopColor }: Props = $props();
 
 	const width = $derived(size * Math.sqrt(3));
 	const height = $derived(size * 3);
@@ -23,17 +24,10 @@
 <pattern {id} viewBox={`0 0 ${width} ${height}`} {width} {height} patternUnits="userSpaceOnUse">
 	<defs>
 		<linearGradient id="tp2-lg-0" gradientTransform="rotate(90)">
-			<stop offset={0} stop-color="#ffffff00" />
-			<stop offset={1} stop-color="#ffffffff" />
+			<stop offset={0} stop-color={stopColor || '#ffffff'} stop-opacity={0} />
+			<stop offset={1} stop-color={stopColor || '#ffffff'} stop-opacity={1} />
 		</linearGradient>
-		<linearGradient
-			id="tp2-lg-1"
-			gradientUnits="objectBoundingBox"
-			x1="50%"
-			y1="50%"
-			x2="75%"
-			y2="10%"
-		>
+		<linearGradient id="tp2-lg-1" gradientUnits="objectBoundingBox" x1="50%" y1="50%" x2="75%" y2="10%">
 			<stop offset={0} stop-color="#00000000" />
 			<stop offset={1} stop-color="#ff0000ff" />
 		</linearGradient>
