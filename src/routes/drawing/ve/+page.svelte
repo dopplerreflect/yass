@@ -44,6 +44,9 @@
 
 	const edges = getEdges(vertices);
 
+	let docWidth = $state(0);
+	let docHeight = $state(0);
+
 	let angleX = $state(Number(Math.atan(1 / Math.SQRT2).toFixed(2)));
 	let angleY = $state(Number((Math.PI / 4).toFixed(2)));
 	let scale = $state(360);
@@ -133,12 +136,33 @@
 		const zoomFactor = e.deltaY * -0.1;
 		scale = Math.max(30, scale + zoomFactor);
 	}
+
+	function handleMouse(e: MouseEvent) {
+		const { x, y } = e;
+
+		const svg = document.getElementById('foo');
+		const { width: svgWidth, height: svgHeight } = svg!.getBoundingClientRect();
+		const ox = (docWidth - svgWidth) / 2;
+		const oy = (docHeight - svgHeight) / 2;
+		const rx = x - ox;
+		const ry = y - oy;
+
+		const d = Math.PI / svgWidth;
+		angleX = -ry * d;
+		angleY = -rx * d;
+	}
 </script>
 
-<svelte:window onkeydown={handleKeyDown} onwheel={handleWheel} />
+<svelte:window
+	bind:innerWidth={docWidth}
+	bind:innerHeight={docHeight}
+	onkeydown={handleKeyDown}
+	onwheel={handleWheel}
+	onmousemove={handleMouse}
+/>
 
 <DrSvg {...{ width, height }}>
-	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
+	<rect id="foo" x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
 	<!--
 	{#each projectedVertices as vertex}
 		<line x2={vertex.x} y2={vertex.y} stroke="#ff3e00" stroke-width={1.5} stroke-dasharray="4 4" />
@@ -163,8 +187,8 @@
 	{#each transformedData().faces as face}
 		<path
 			d={face.pathString}
-			fill={face.type === 'triangle' ? oklch(0.75, 0.37, 300, 0.25).hex() : oklch(0.75, 0.37, 240, 0.25).hex()}
-			stroke={face.type === 'triangle' ? oklch(0.75, 0.37, 300).hex() : oklch(0.75, 0.37, 240).hex()}
+			fill={face.type === 'triangle' ? oklch(0.5, 0.37, 210, 0.25).hex() : oklch(0.5, 0.37, 300, 0.95).hex()}
+			stroke={face.type === 'triangle' ? oklch(0.75, 0.37, 210).hex() : oklch(0.75, 0.37, 300).hex()}
 			stroke-width="1.5"
 			stroke-linejoin="round"
 			opacity="0.8"
@@ -187,4 +211,5 @@
 	{#each transformedData().vertices as vertex}
 		<circle cx={vertex.x} cy={vertex.y} r="3.5" fill="#ffffff" opacity="0.9" />
 	{/each}
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="none" />
 </DrSvg>
