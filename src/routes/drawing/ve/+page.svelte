@@ -162,6 +162,16 @@
 />
 
 <DrSvg {...{ width, height }}>
+	<defs>
+		<filter id="glow">
+			<feMorphology operator="dilate" radius="1" />
+			<feGaussianBlur stdDeviation={5} />
+			<feMerge>
+				<feMergeNode />
+				<feMergeNode in="SourceGraphic" />
+			</feMerge>
+		</filter>
+	</defs>
 	<rect id="foo" x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
 	<!--
 	{#each projectedVertices as vertex}
@@ -187,11 +197,8 @@
 	{#each transformedData().faces as face}
 		<path
 			d={face.pathString}
-			fill={face.type === 'triangle' ? oklch(0.5, 0.37, 210, 0.25).hex() : oklch(0.5, 0.37, 300, 0.95).hex()}
-			stroke={face.type === 'triangle' ? oklch(0.75, 0.37, 210).hex() : oklch(0.75, 0.37, 300).hex()}
-			stroke-width="1.5"
-			stroke-linejoin="round"
-			opacity="0.8"
+			fill={face.type === 'triangle' ? oklch(1, 0.37, 90).hex() : oklch(0.25, 0.37, 300).hex()}
+			opacity={0.2}
 		/>
 	{/each}
 	{#each transformedData().vertices as vertex, i}
@@ -208,6 +215,18 @@
 		<text display="none" x={vertex.x} y={vertex.y} font-size="2em" font-weight="bold" fill="yellow">{i}</text>
 	{/each}
 
+	{#each edges as [start, end]}
+		<line
+			x1={projectedVertices[start].x}
+			y1={projectedVertices[start].y}
+			x2={projectedVertices[end].x}
+			y2={projectedVertices[end].y}
+			stroke={oklch(0.25, 0.37, 300).hex()}
+			stroke-width="2.5"
+			stroke-linecap="round"
+			filter="url(#glow)"
+		/>
+	{/each}
 	{#each transformedData().vertices as vertex}
 		<circle cx={vertex.x} cy={vertex.y} r="3.5" fill="#ffffff" opacity="0.9" />
 	{/each}
