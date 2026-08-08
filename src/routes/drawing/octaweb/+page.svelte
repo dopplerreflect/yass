@@ -1,6 +1,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
+	import chroma from 'chroma-js';
 	import DrSvg from '$lib/components/DrSvg.svelte';
 	import {
 		anglesArray,
@@ -45,11 +46,20 @@
 <DrSvg {...{ width, height }}>
 	<defs>
 		<radialGradient id="rg" r={outerRadius} gradientUnits="userSpaceOnUse" cx={0} cy={0}>
-			<stop offset="0" stop-color="#a040f0" />
-			<stop offset="1" stop-color="#080020" />
+			<stop offset="0" stop-color={chroma.oklch(0.5, 0.37, 300).hex()} />
+			<stop offset="1" stop-color={chroma.oklch(0, 0, 300).hex()} />
 		</radialGradient>
+		<filter id="f" x={-width / 2} y={-height / 2} {...{ width, height }}>
+			<feMorphology in="SourceGraphic" operator="erode" radius={1} />
+			<feGaussianBlur stdDeviation={1} />
+			<feColorMatrix type="hueRotate" values="240" />
+			<feMerge>
+				<feMergeNode in="SourceGraphic" />
+				<feMergeNode />
+			</feMerge>
+		</filter>
 	</defs>
-	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="#080020" />
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill={chroma.oklch(0, 0.37, 300).hex()} />
 	<g id="guide" display="none">
 		<g id="lines">
 			{#each linePaths as d}
@@ -78,5 +88,5 @@
 			{/each}
 		</g>
 	</g>
-	<path d={pathSegments.join(' ')} stroke="none" fill="url(#rg)" fill-rule="evenodd" />
+	<path d={pathSegments.join(' ')} stroke="none" fill="url(#rg)" fill-rule="evenodd" filter="url(#f)" />
 </DrSvg>
