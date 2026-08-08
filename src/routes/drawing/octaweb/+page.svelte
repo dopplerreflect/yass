@@ -2,34 +2,81 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
-	import { anglesArray, radialPointString } from '@dopplerreflect/geometry';
+	import {
+		anglesArray,
+		pointToString,
+		radialPoint,
+		radialPointString,
+		type Circle,
+		type Line,
+		type Point,
+	} from '@dopplerreflect/geometry';
 	const width = 1920;
 	const height = 1080;
-	const numAngles = 4;
+	const numAngles = 10;
+	const numberOfRings = 120;
 	const angles = anglesArray(numAngles);
-	const r = Math.hypot(width / 2, height / 2);
-	const d = 10;
-	const radii = [...Array(d).keys()].map((k) => (r / d) * k);
-	function path(r: number): string {
-		const radius = r * Math.tan(Math.PI / numAngles);
-		const x = r / Math.cos(Math.PI / numAngles);
-		const y = 0;
-		return `M${radialPointString(90 + 360 / numAngles / 2, radius, { center: { x, y } })}A${radius} ${radius} 0 0 1 ${radialPointString(270 - 360 / numAngles / 2, radius, { center: { x, y } })}`;
+	const outerRadius = Math.hypot(width / 2, height / 2);
+	const distanceBetweenRings = outerRadius / numberOfRings;
+	const linePaths = angles.map((a) => `M0 0 ${radialPointString(a, outerRadius)}`);
+	const numAnglesRadian = Math.PI / numAngles;
+	const circles: Circle[] = [];
+	const centerPoints: Point[] = [];
+	const spiralJoinPoints: Point[] = [];
+	const centerToSpiralLines: Line[] = [];
+	const pathSegments: string[] = [];
+	for (let ringRadius = distanceBetweenRings; ringRadius <= outerRadius; ringRadius += distanceBetweenRings) {
+		circles.push({ x: 0, y: 0, r: ringRadius });
+		const spiralRadius = ringRadius * Math.tan(numAnglesRadian);
+		for (let i = 0; i < numAngles; i++) {
+			const angle = angles[i];
+			const center = radialPoint(angle, ringRadius / Math.cos(numAnglesRadian));
+			const spiralJoinPoint = radialPoint(angle + 90 + 360 / numAngles / 2, spiralRadius, { center });
+			centerToSpiralLines.push([center, spiralJoinPoint]);
+			centerToSpiralLines.push([center, radialPoint(angle - 90 - 360 / numAngles / 2, spiralRadius, { center })]);
+			i === 0 && pathSegments.push(`M${radialPointString(angle - 90 - 360 / numAngles / 2, spiralRadius, { center })}`);
+			pathSegments.push(`A${spiralRadius} ${spiralRadius} 0 0 0 ${pointToString(spiralJoinPoint)}`);
+			centerPoints.push(center);
+			spiralJoinPoints.push(spiralJoinPoint);
+		}
 	}
 </script>
 
 <DrSvg {...{ width, height }}>
 	<defs>
-		<g id="ray">
-			{#each radii as r}
-				<path d={path(r)} />
+		<radialGradient id="rg" r={outerRadius} gradientUnits="userSpaceOnUse" cx={0} cy={0}>
+			<stop offset="0" stop-color="#a040f0" />
+			<stop offset="1" stop-color="#080020" />
+		</radialGradient>
+	</defs>
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="#080020" />
+	<g id="guide" display="none">
+		<g id="lines">
+			{#each linePaths as d}
+				<path {d} stroke="#880000" fill="none" />
+				<path {d} stroke="#884400" fill="none" transform={`rotate(${360 / numAngles / 2})`} />
 			{/each}
 		</g>
-	</defs>
-	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
-	<g stroke="green" fill="none">
-		{#each angles as a}
-			<use href="#ray" transform={`rotate(${a})`} />
-		{/each}
+		<g id="circles">
+			{#each circles as { x: cx, y: cy, r }}
+				<circle {...{ cx, cy, r }} stroke="#4000c0" fill="none" />
+			{/each}
+		</g>
+		<g id="points">
+			{#each centerPoints as p}
+				<circle cx={p.x} cy={p.y} r={2} fill="#888800" />
+			{/each}
+		</g>
+		<g id="spiralJointPoints">
+			{#each spiralJoinPoints as p}
+				<circle cx={p.x} cy={p.y} r={2} fill="#884400" />
+			{/each}
+		</g>
+		<g id="spiralJoinPointLines">
+			{#each centerToSpiralLines as [{ x: x1, y: y1 }, { x: x2, y: y2 }]}
+				<line {...{ x1, y1, x2, y2 }} stroke="#2000a0" />
+			{/each}
+		</g>
 	</g>
+	<path d={pathSegments.join(' ')} stroke="none" fill="url(#rg)" fill-rule="evenodd" />
 </DrSvg>
