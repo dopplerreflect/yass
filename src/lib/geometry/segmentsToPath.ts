@@ -8,5 +8,5 @@ export function segmentsToPath(segments: PathSegments, ot: ObjectTracker) {
 }
 
 export function segmentsToPolygon(segments: number[], ot: ObjectTracker) {
-	return segments.map((s) => pointToString(ot.getIntersectionPoint(s) as Point))
+	return segments.map((s) => pointToString(ot.getIntersectionPoint(s) as Point)).join(' ')
 }

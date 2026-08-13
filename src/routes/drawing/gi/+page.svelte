@@ -4,7 +4,7 @@
 	import DrSvg from '$lib/components/DrSvg.svelte';
 	import { anglesArray, goldenCircles, radialPoint } from '@dopplerreflect/geometry';
 	import { ObjectTracker } from '$lib/object-tracker';
-	import { rotateAndAddLines, segmentsToPath } from '$lib/geometry';
+	import { rotateAndAddLines, segmentsToPolygon } from '$lib/geometry';
 	import chroma from 'chroma-js';
 	const oklch = chroma.oklch;
 
@@ -31,14 +31,18 @@
 		ot,
 	);
 
-	const pathPentagon = segmentsToPath(['M', 46, 17, 113, 'Z'], ot);
-	const pathDodecaFace = segmentsToPath(['M', 56, 46, 76, 61, 46, 17, 62, 82, 17, 'Z'], ot);
-	const frontStellationFace1 = segmentsToPath(['M', 8, 17, 56, 8, 76, 61, 'Z'], ot);
-	const frontStellationFace2 = segmentsToPath(['M', 8, 62, 82, 8, 56, 46, 'Z'], ot);
-	const rearStellationFace0 = segmentsToPath(['M', 54, 55, 121, 54, 181, 45, 'Z'], ot);
-	const rearStellationFace1 = segmentsToPath(['M', 54, 121, 61, 'Z', 'M', 46, 113, 4, 'Z'], ot);
-	const rearStellationFace2 = segmentsToPath(['M', 54, 61, 181, 'Z', 'M', 46, 4, 114, 'Z'], ot);
+	const pathPentagon = segmentsToPolygon([46, 17, 113], ot);
+	const pathDodecaFace = segmentsToPolygon([56, 46, 76, 61, 46, 17, 62, 82, 17], ot);
+	const frontStellationFace1 = segmentsToPolygon([8, 17, 56, 8, 76, 61], ot);
+	const frontStellationFace2 = segmentsToPolygon([8, 62, 82, 8, 56, 46], ot);
+	const rearStellationFace0 = segmentsToPolygon([54, 55, 121, 54, 181, 45], ot);
+	const rearStellationFace1 = segmentsToPolygon([54, 121, 61], ot);
+	const rearStellationFace2 = segmentsToPolygon([54, 61, 181], ot);
+	const frontStar0 = segmentsToPolygon([46, 113, 4], ot);
+	const frontStar1 = segmentsToPolygon([46, 4, 114], ot);
 	const paths = [
+		frontStar0,
+		frontStar1,
 		pathPentagon,
 		pathDodecaFace,
 		frontStellationFace1,
@@ -72,7 +76,7 @@
 				opacity: 0.5;
 			}
 			text {
-				display: none;
+				display: block;
 				fill: red;
 				font-size: 0.5em;
 				font-weight: bold;
@@ -81,28 +85,34 @@
 				dominant-baseline: middle;
 				text-anchor: middle;
 			}
-			path.p0 {
+			polygon.p0 {
 				fill: #ffffff;
 			}
-			path.p1 {
+			polygon.p1 {
 				fill: #dddddd;
 			}
-			path.p2 {
+			polygon.p2 {
 				fill: #bbbbbb;
 			}
-			path.p3 {
+			polygon.p3 {
 				fill: #999999;
 			}
-			path.p4 {
+			polygon.p4 {
 				fill: #777777;
 			}
-			path.p5 {
+			polygon.p5 {
 				fill: #555555;
 			}
-			path.p6 {
+			polygon.p6 {
 				fill: #333333;
 			}
-			path {
+			polygon.p7 {
+				fill: #111111;
+			}
+			polygon.p8 {
+				fill: #000000;
+			}
+			polygon {
 				stroke: #9999ff;
 			}
 		</style>
@@ -110,8 +120,8 @@
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
 	<g id="dodecaFaces" filter="url(#grey)">
 		{#each anglesArray(5, 0) as a, i}
-			{#each paths as d, j}
-				<path {d} class={`a${i} p${j}`} transform={`rotate(${a})`} />
+			{#each paths as points, j}
+				<polygon {points} class={`a${i} p${j}`} transform={`rotate(${a})`} />
 			{/each}
 		{/each}
 	</g>
