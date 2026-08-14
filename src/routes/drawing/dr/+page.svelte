@@ -123,9 +123,9 @@
 		<path d={circle1path} fill-rule="evenodd" />
 		<path d={circle2path} fill-rule="evenodd" />
 	</g>
-	<path d={pentagramPath} fill="#aaaaaa" fill-rule="evenodd" />
-	<path d={dpath} fill="darkblue" fill-rule="evenodd" />
-	<path d={rpath} fill="gold" fill-rule="evenodd" />
+	<path id="p" d={pentagramPath} fill="#aaaaaa" fill-rule="evenodd" />
+	<path id="d" d={dpath} fill="darkblue" fill-rule="evenodd" />
+	<path id="r" d={rpath} fill="gold" fill-rule="evenodd" />
 	<g id="guide" display="block">
 		{#each starLines as l}
 			<line x1={l[0].x} y1={l[0].y} x2={l[1].x} y2={l[1].y} stroke="#cccccc" />
