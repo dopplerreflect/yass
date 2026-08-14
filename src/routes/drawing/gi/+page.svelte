@@ -51,32 +51,38 @@
 		rearStellationFace1,
 		rearStellationFace2,
 	];
+	const colorCount = 5;
+	const cssVars = `
+		<style>
+			:root {
+				${[...Array(colorCount).keys()].map((k) => `--c${k}: ${oklch(0.4 - (0.2 / colorCount) * k, 0.37, 300).hex()};`).join('\n')}
+			}
+		</style>
+	`;
 </script>
 
 <DrSvg {...{ width, height }}>
 	<defs>
-		<filter id="grey">
-			<feColorMatrix type="saturate" values="0" />
-		</filter>
+		{@html cssVars}
 		<style>
 			image {
 				display: none;
 			}
 			circle {
-				display: block;
-				stroke: #4444ff;
+				display: none;
+				stroke: white;
 				fill: none;
 			}
 			line {
 				display: none;
-				stroke: #4444ff;
+				stroke: white;
 			}
 			circle,
 			line {
 				opacity: 0.5;
 			}
 			text {
-				display: block;
+				display: none;
 				fill: red;
 				font-size: 0.5em;
 				font-weight: bold;
@@ -85,40 +91,94 @@
 				dominant-baseline: middle;
 				text-anchor: middle;
 			}
-			polygon.p0 {
-				fill: #ffffff;
-			}
-			polygon.p1 {
-				fill: #dddddd;
-			}
-			polygon.p2 {
-				fill: #bbbbbb;
-			}
-			polygon.p3 {
-				fill: #999999;
-			}
-			polygon.p4 {
-				fill: #777777;
-			}
-			polygon.p5 {
-				fill: #555555;
-			}
-			polygon.p6 {
-				fill: #333333;
-			}
-			polygon.p7 {
-				fill: #111111;
-			}
-			polygon.p8 {
-				fill: #000000;
-			}
 			polygon {
-				stroke: #9999ff;
+				stroke: black;
+			}
+			/** front face **/
+			.p2 {
+				fill: var(--c1);
+			}
+			/** pentagonal faces **/
+			.a0.p3 {
+				fill: var(--c0);
+			}
+			.a1.p3 {
+				fill: var(--c2);
+			}
+			.a2.p3 {
+				fill: var(--c3);
+			}
+			.a3.p3 {
+				fill: var(--c4);
+			}
+			.a4.p3 {
+				fill: var(--c2);
+			}
+			/** ccw-facing stellation faces **/
+			.a0.p4,
+			.a2.p5,
+			.a4.p6 {
+				fill: var(--c1);
+			}
+			.a1.p4,
+			.a3.p5,
+			.a0.p6 {
+				fill: var(--c0);
+			}
+			.a2.p4,
+			.a4.p5,
+			.a1.p6 {
+				fill: var(--c2);
+			}
+			/** cw-facing stellation faces **/
+			.a0.p5,
+			.a2.p6,
+			.a3.p4 {
+				fill: var(--c2);
+			}
+			.a1.p5,
+			.a3.p6,
+			.a4.p4 {
+				fill: var(--c3);
+			}
+			/** front star and rear rays **/
+			.a0.p0,
+			.a0.p7,
+			.a2.p1,
+			.a2.p8 {
+				fill: var(--c0);
+			}
+			.a1.p0,
+			.a1.p7,
+			.a3.p1,
+			.a3.p8 {
+				fill: var(--c1);
+			}
+			.a2.p0,
+			.a2.p7,
+			.a4.p1,
+			.a4.p8 {
+				fill: var(--c4);
+			}
+			.a3.p0,
+			.a3.p7,
+			.a0.p1,
+			.a0.p8 {
+				fill: var(--c3);
+			}
+			.a4.p0,
+			.a4.p7,
+			.a1.p1,
+			.a1.p8 {
+				fill: var(--c2);
 			}
 		</style>
+		<filter id="hueRotate">
+			<feColorMatrix type="hueRotate" values="180" />
+		</filter>
 	</defs>
-	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
-	<g id="dodecaFaces" filter="url(#grey)">
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill={oklch(0, 0.37, 300).hex()} />
+	<g id="dodecaFaces">
 		{#each anglesArray(5, 0) as a, i}
 			{#each paths as points, j}
 				<polygon {points} class={`a${i} p${j}`} transform={`rotate(${a})`} />
