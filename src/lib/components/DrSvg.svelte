@@ -76,7 +76,7 @@
 	}
 
 	onMount(() => {
-		// postSVG();
+		postSVG();
 		document.addEventListener('keydown', handleKey);
 		return () => document.removeEventListener('keydown', handleKey);
 	});
