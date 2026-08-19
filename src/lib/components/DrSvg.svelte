@@ -8,14 +8,15 @@
 	import type { Drawing } from '$lib/types';
 
 	interface Props {
+		svgElement?: SVGSVGElement | null;
 		width: number;
 		height: number;
 		children: Snippet;
 	}
-	let { width = 1920, height = 1080, children }: Props = $props();
+	let { svgElement = $bindable(null), width = 1920, height = 1080, children }: Props = $props();
 	const { zoom, zoomIn, zoomOut, center, pan, reset, setZoomLevel } = createZoomState();
 
-	let svgElement: SVGSVGElement;
+	// let svgElement: SVGSVGElement;
 
 	async function postSVG() {
 		const pathname = document.location.pathname.split('/');
@@ -100,6 +101,7 @@
 	bind:this={svgElement}
 	xmlns="http://www.w3.org/2000/svg"
 	color-interpolation-filters="sRGB"
+	preserveAspectRatio="xMidYMid meet"
 	{viewBox}
 >
 	<mask id="drsvg-clipped">
