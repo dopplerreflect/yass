@@ -1,0 +1,26 @@
+<svelte:options namespace="svg" />
+
+<script lang="ts">
+	import DrSvg from '$lib/components/DrSvg.svelte';
+	const width = 1920;
+	const height = 1080;
+	let cursorX = $state(0);
+	let cursorY = $state(0);
+	let SVGEl = $state<SVGSVGElement | null>(null);
+	function handleMouse(e: MouseEvent): void {
+		const point = SVGEl!.createSVGPoint();
+		point.x = e.clientX;
+		point.y = e.clientY;
+		const svgMatrix = SVGEl?.getScreenCTM()?.inverse();
+		const transformedPoint = point.matrixTransform(svgMatrix);
+		cursorX = transformedPoint.x;
+		cursorY = transformedPoint.y;
+	}
+</script>
+
+<svelte:window onmousemove={handleMouse} />
+<DrSvg {...{ width, height }} bind:svgElement={SVGEl}>
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
+	<circle r={1} fill="white" />
+	<path d={`M${-width / 2} ${cursorY}H${width}M${cursorX} ${-height / 2}V${height}`} stroke="white" />
+</DrSvg>
