@@ -8,13 +8,15 @@
 	let cursorY = $state(0);
 	let SVGEl = $state<SVGSVGElement | null>(null);
 	function handleMouse(e: MouseEvent): void {
-		const point = SVGEl!.createSVGPoint();
-		point.x = e.clientX;
-		point.y = e.clientY;
-		const svgMatrix = SVGEl?.getScreenCTM()?.inverse();
-		const transformedPoint = point.matrixTransform(svgMatrix);
-		cursorX = transformedPoint.x;
-		cursorY = transformedPoint.y;
+		if (SVGEl) {
+			const point = SVGEl.createSVGPoint();
+			point.x = e.clientX;
+			point.y = e.clientY;
+			const svgMatrix = SVGEl.getScreenCTM()?.inverse();
+			const transformedPoint = point.matrixTransform(svgMatrix);
+			cursorX = transformedPoint.x;
+			cursorY = transformedPoint.y;
+		}
 	}
 </script>
 
@@ -23,4 +25,5 @@
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
 	<circle r={1} fill="white" />
 	<path d={`M${-width / 2} ${cursorY}H${width}M${cursorX} ${-height / 2}V${height}`} stroke="white" />
+	<text x={-width / 2} y={height / 2} fill="yellow" font-weight="bold">{cursorX} {cursorY}</text>
 </DrSvg>
