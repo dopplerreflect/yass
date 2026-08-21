@@ -2,6 +2,8 @@
 	import chroma from 'chroma-js';
 	import { Delaunay } from 'd3';
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import {
 		anglesArray,
 		goldenCircles,
@@ -53,7 +55,7 @@
 	}
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<filter id="topLight" x="-20%" y="-20%" width="140%" height="140%">
 			<feMorphology in="SourceAlpha" operator="erode" radius={bumpiness * 0.75}></feMorphology>
@@ -67,15 +69,7 @@
 			>
 				<feDistantLight azimuth="-90" elevation="5" />
 			</feDiffuseLighting>
-			<feComposite
-				in="SourceGraphic"
-				in2="light"
-				operator="arithmetic"
-				k1="0"
-				k2="1"
-				k3="0.8"
-				k4="0"
-			/>
+			<feComposite in="SourceGraphic" in2="light" operator="arithmetic" k1="0" k2="1" k3="0.8" k4="0" />
 		</filter>
 
 		<filter id="topLight2" x="-20%" y="-20%" width="140%" height="140%">
@@ -90,15 +84,7 @@
 			>
 				<feDistantLight azimuth="-90" elevation="5" />
 			</feDiffuseLighting>
-			<feComposite
-				in="SourceGraphic"
-				in2="light"
-				operator="arithmetic"
-				k1="0"
-				k2="1"
-				k3="0.5"
-				k4="0"
-			/>
+			<feComposite in="SourceGraphic" in2="light" operator="arithmetic" k1="0" k2="1" k3="0.5" k4="0" />
 		</filter>
 		<path
 			id="small-petal"
@@ -198,13 +184,7 @@
 			<stop offset={0.25} stop-color={chroma.oklch(1, 0.37, 90).hex()} />
 			<stop offset={1} stop-color={chroma.oklch(0.25, 0.37, 60).hex()} />
 		</radialGradient>
-		<radialGradient
-			id="bgGradient"
-			gradientUnits="userSpaceOnUse"
-			cx={0}
-			cy={0}
-			r={Math.hypot(width / 2, height / 2)}
-		>
+		<radialGradient id="bgGradient" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={Math.hypot(width / 2, height / 2)}>
 			<stop offset="0" stop-color={chroma.oklch(0.5, 0.37, 300).hex()} />
 			<stop offset="1" stop-color={chroma.oklch(0, 0.17, 300).hex()} />
 		</radialGradient>
@@ -240,38 +220,18 @@
 			mask="url(#big-petals-mask)"
 			fill={chroma.oklch(0.5, 0.37, 300).hex()}
 		/>
-		<use
-			href="#rings"
-			filter="url(#topLight)"
-			mask="url(#rings-mask)"
-			fill={chroma.oklch(0.0, 0.37, 300).hex()}
-		/>
-		<use
-			href="#small-petals"
-			filter="url(#topLight)"
-			mask="url(#small-petals-mask)"
-			fill="url(#gradient)"
-		/>
+		<use href="#rings" filter="url(#topLight)" mask="url(#rings-mask)" fill={chroma.oklch(0.0, 0.37, 300).hex()} />
+		<use href="#small-petals" filter="url(#topLight)" mask="url(#small-petals-mask)" fill="url(#gradient)" />
 
 		<g opacity={0.8}>
-			<use
-				href="#big-ring"
-				filter="url(#topLight)"
-				mask="url(#big-ring-mask)"
-				fill="url(#rgradient)"
-			/>
+			<use href="#big-ring" filter="url(#topLight)" mask="url(#big-ring-mask)" fill="url(#rgradient)" />
 			<use
 				href="#small-ring"
 				filter="url(#topLight)"
 				mask="url(#small-ring-mask)"
 				fill={chroma.oklch(0.0, 0.37, 300).hex()}
 			/>
-			<use
-				href="#center-circle"
-				filter="url(#topLight)"
-				mask="url(#center-circle-mask)"
-				fill="url(#rgradient2)"
-			/>
+			<use href="#center-circle" filter="url(#topLight)" mask="url(#center-circle-mask)" fill="url(#rgradient2)" />
 		</g>
 	</g>
 	<filter id="blur">

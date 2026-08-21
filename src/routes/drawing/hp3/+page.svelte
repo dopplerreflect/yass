@@ -1,5 +1,7 @@
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import GoldenHexPattern from '$lib/components/GoldenHexPattern.svelte';
 	import themes from './themes';
 	const width = 1920;
@@ -7,7 +9,7 @@
 	const theme = themes.B;
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<GoldenHexPattern id="hp" hexRadius={height / 6} {theme} />
 	</defs>

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import chroma from 'chroma-js';
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	const width = 1920;
 	const height = 1080;
 	import TrianglePattern from '$lib/components/TrianglePattern.svelte';
@@ -8,15 +10,10 @@
 	import { SQRT3 } from '@dopplerreflect/geometry';
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<TrianglePattern id="tp" size={30} hue={270} />
-		<HexPattern
-			id="hp"
-			size={30 * SQRT3}
-			strokeWidth={2}
-			stroke={chroma.oklch(1, 0.37, 90).hex()}
-		/>
+		<HexPattern id="hp" size={30 * SQRT3} strokeWidth={2} stroke={chroma.oklch(1, 0.37, 90).hex()} />
 		<filter id="glow">
 			<feGaussianBlur stdDeviation={3} />
 			<feMerge>

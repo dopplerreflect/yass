@@ -1,11 +1,13 @@
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	const width = 1080;
 	const height = 1080;
 	import TrianglePattern from '$lib/components/AlphaGradientTrianglePattern.svelte';
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<TrianglePattern id="tp" size={90} />
 	</defs>

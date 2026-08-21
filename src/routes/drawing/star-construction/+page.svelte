@@ -2,6 +2,8 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import { ObjectTracker } from '$lib/object-tracker';
 	import {
 		anglesArray,
@@ -58,7 +60,7 @@
 	ot.filter = ['circle', 'circle'];
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<style>
 			text {

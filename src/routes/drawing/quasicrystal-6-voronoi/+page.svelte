@@ -2,6 +2,8 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import chroma from 'chroma-js';
 	import {
 		anglesArray,
@@ -24,42 +26,19 @@
 
 	const lineArray: Line[] = [
 		...angles.map((a, i) => [radialPoint(a, r), { x: 0, y: 0 }] as Line),
-		...angles.map(
-			(a, i) => [radialPoint(a, r), radialPoint(angles[(i + 1) % angles.length], r)] as Line,
-		),
-		...angles.map(
-			(a, i) => [radialPoint(a, r), radialPoint(angles[(i + 2) % angles.length], r)] as Line,
-		),
-		...angles.map(
-			(a, i) => [radialPoint(a, r), radialPoint(angles[(i + 3) % angles.length], r)] as Line,
-		),
+		...angles.map((a, i) => [radialPoint(a, r), radialPoint(angles[(i + 1) % angles.length], r)] as Line),
+		...angles.map((a, i) => [radialPoint(a, r), radialPoint(angles[(i + 2) % angles.length], r)] as Line),
+		...angles.map((a, i) => [radialPoint(a, r), radialPoint(angles[(i + 3) % angles.length], r)] as Line),
 
 		...angles.map((a, i) => [radialPoint(a + 30, r2), { x: 0, y: 0 }] as Line),
-		...angles.map(
-			(a, i) =>
-				[radialPoint(a + 30, r2), radialPoint(angles[(i + 1) % angles.length] + 30, r2)] as Line,
-		),
-		...angles.map(
-			(a, i) =>
-				[radialPoint(a + 30, r2), radialPoint(angles[(i + 2) % angles.length] + 30, r2)] as Line,
-		),
-		...angles.map(
-			(a, i) =>
-				[radialPoint(a + 30, r2), radialPoint(angles[(i + 3) % angles.length] + 30, r2)] as Line,
-		),
+		...angles.map((a, i) => [radialPoint(a + 30, r2), radialPoint(angles[(i + 1) % angles.length] + 30, r2)] as Line),
+		...angles.map((a, i) => [radialPoint(a + 30, r2), radialPoint(angles[(i + 2) % angles.length] + 30, r2)] as Line),
+		...angles.map((a, i) => [radialPoint(a + 30, r2), radialPoint(angles[(i + 3) % angles.length] + 30, r2)] as Line),
 
-		...angles.map(
-			(a, i) => [radialPoint(a + 30, r2), radialPoint(angles[(i + 2) % angles.length], r)] as Line,
-		),
-		...angles.map(
-			(a, i) => [radialPoint(a + 30, r2), radialPoint(angles[(i + 3) % angles.length], r)] as Line,
-		),
-		...angles.map(
-			(a, i) => [radialPoint(a + 30, r2), radialPoint(angles[(i + 4) % angles.length], r)] as Line,
-		),
-		...angles.map(
-			(a, i) => [radialPoint(a + 30, r2), radialPoint(angles[(i + 5) % angles.length], r)] as Line,
-		),
+		...angles.map((a, i) => [radialPoint(a + 30, r2), radialPoint(angles[(i + 2) % angles.length], r)] as Line),
+		...angles.map((a, i) => [radialPoint(a + 30, r2), radialPoint(angles[(i + 3) % angles.length], r)] as Line),
+		...angles.map((a, i) => [radialPoint(a + 30, r2), radialPoint(angles[(i + 4) % angles.length], r)] as Line),
+		...angles.map((a, i) => [radialPoint(a + 30, r2), radialPoint(angles[(i + 5) % angles.length], r)] as Line),
 	];
 	const rawIntersections: Point[] = [];
 	lineArray.forEach((_, i) => {
@@ -105,7 +84,7 @@
 	}
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<filter id="topLight" x="-20%" y="-20%" width="140%" height="140%">
 			<feMorphology in="SourceAlpha" operator="erode" radius={1 * scale} />
@@ -119,15 +98,7 @@
 			>
 				<feDistantLight azimuth="-90" elevation="5" />
 			</feDiffuseLighting>
-			<feComposite
-				in="SourceGraphic"
-				in2="light"
-				operator="arithmetic"
-				k1="0"
-				k2="1"
-				k3="0.8"
-				k4="0"
-			/>
+			<feComposite in="SourceGraphic" in2="light" operator="arithmetic" k1="0" k2="1" k3="0.8" k4="0" />
 			<feMorphology operator="erode" radius={1 * scale}></feMorphology>
 		</filter>
 
@@ -140,12 +111,7 @@
 			</feMerge>
 		</filter>
 	</defs>
-	<rect
-		x={-width / 2}
-		y={-height / 2}
-		{...{ width, height }}
-		fill={chroma.oklch(0.01, 0.0, 300).hex()}
-	/>
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill={chroma.oklch(0.01, 0.0, 300).hex()} />
 	<g id="polygons" display="block">
 		{#each polygons as p, i}
 			<mask id={`polygon-mask-${i}`}>
@@ -167,14 +133,7 @@
 	</g>
 	<g id="lines" display="none">
 		{#each lineArray as l, i}
-			<line
-				x1={l[0].x}
-				y1={l[0].y}
-				x2={l[1].x}
-				y2={l[1].y}
-				stroke="white"
-				stroke-width={1 * scale}
-			/>
+			<line x1={l[0].x} y1={l[0].y} x2={l[1].x} y2={l[1].y} stroke="white" stroke-width={1 * scale} />
 		{/each}
 	</g>
 	<g id="circles" display="none">

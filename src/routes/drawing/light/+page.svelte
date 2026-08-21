@@ -2,6 +2,8 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import { anglesArray, arrayMap, goldenCircles, phi } from '@dopplerreflect/geometry';
 	import AlphaGradientTrianglePattern from '$lib/components/AlphaGradientTrianglePattern.svelte';
 	import chroma from 'chroma-js';
@@ -14,7 +16,7 @@
 	const circles = goldenCircles(radii, angles);
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<AlphaGradientTrianglePattern id="agtp" size={radii[0]} stopColor={oklch(0.2, 0.37, 240).hex()} />
 		<filter id="light" x="-20%" y="-20%" width="140%" height="140%">

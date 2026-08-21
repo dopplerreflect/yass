@@ -1,5 +1,7 @@
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import BgGradient from './BgGradient.svelte';
 	import Starfield from './Starfield.svelte';
 	import Circles from './Circles.svelte';
@@ -8,7 +10,7 @@
 	import { width, height, radii } from './setup';
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<BgGradient />
 		<filter id="bigMaskFilter">

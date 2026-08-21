@@ -1,5 +1,7 @@
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import {
 		anglesArray,
 		findCircleIntersections,
@@ -221,7 +223,7 @@
 		: null;
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<AlphaGradientTrianglePattern id="agtp" size={radii[0] / 3} />
 		<filter id="lighting">
@@ -234,24 +236,10 @@
 			>
 				<feDistantLight azimuth="-120" elevation="15" />
 			</feDiffuseLighting>
-			<feComposite
-				in="SourceGraphic"
-				in2="light"
-				operator="arithmetic"
-				k1={0.95}
-				k2={0.1}
-				k3={1}
-				k4={0}
-			/>
+			<feComposite in="SourceGraphic" in2="light" operator="arithmetic" k1={0.95} k2={0.1} k3={1} k4={0} />
 			<feGaussianBlur stdDeviation="2" />
 		</filter>
-		<radialGradient
-			id="bgGradient"
-			gradientUnits="userSpaceOnUse"
-			cx={0}
-			cy={0}
-			r={Math.hypot(width / 2, height / 2)}
-		>
+		<radialGradient id="bgGradient" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={Math.hypot(width / 2, height / 2)}>
 			<stop offset="0" stop-color={chroma.oklch(1.0, 0.37, 0).hex()} />
 			<stop offset="1" stop-color={chroma.oklch(0.1, 0.0925, 90).hex()} />
 		</radialGradient>
@@ -275,15 +263,7 @@
 		<filter id="glow">
 			<feMorphology in="SourceGraphic" operator="dilate" radius={2 * scale} />
 			<feGaussianBlur stdDeviation={8 * scale} result="glow" />
-			<feComposite
-				in="SourceGraphic"
-				in2="glow"
-				operator="arithmetic"
-				k1={0}
-				k2={0.25}
-				k3={1}
-				k4={0}
-			/>
+			<feComposite in="SourceGraphic" in2="glow" operator="arithmetic" k1={0} k2={0.25} k3={1} k4={0} />
 			<!--
 			<feMerge>
 				<feMergeNode />
@@ -293,11 +273,7 @@
 		</filter>
 	</defs>
 	<path d={`M${-width / 2} ${-height / 2}H${width}V${height}H${-width}Z`} fill="#000000" />
-	<path
-		d={`M${-width / 2} ${-height / 2}H${width}V${height}H${-width}Z`}
-		fill="url(#agtp)"
-		filter="url(#lighting)"
-	/>
+	<path d={`M${-width / 2} ${-height / 2}H${width}V${height}H${-width}Z`} fill="url(#agtp)" filter="url(#lighting)" />
 
 	<g id="circles" filter="url(#glo)">
 		{#each circles as c}
@@ -318,21 +294,9 @@
 			<path d={p0} fill="none" stroke={chroma.oklch(1, 0.185, 90).hex()} filter="url(#glow)" />
 		</g>
 		<g display="block" id="circles1-c1">
-			<path
-				display="block"
-				d={p1}
-				fill="url(#gradient1)"
-				fill-rule="evenodd"
-				filter="url(#shadow)"
-			/>
+			<path display="block" d={p1} fill="url(#gradient1)" fill-rule="evenodd" filter="url(#shadow)" />
 		</g>
-		<path
-			display="block"
-			d={p1}
-			fill="none"
-			stroke={chroma.oklch(0.25, 0.37, 300).hex()}
-			filter="url(#glow)"
-		/>
+		<path display="block" d={p1} fill="none" stroke={chroma.oklch(0.25, 0.37, 300).hex()} filter="url(#glow)" />
 		<g display="block" id="innercircles" fill="url(#gradient2)">
 			<path d={p2} filter="url(#shadow)" />
 			<path d={p2} fill="none" stroke={chroma.oklch(1, 0.37, 90).hex()} filter="url(#glow)" />

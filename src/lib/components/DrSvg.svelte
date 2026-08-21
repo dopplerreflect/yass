@@ -1,7 +1,8 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-	import { createZoomState } from '$lib/zoom.svelte';
+	// import { createZoomState } from '$lib/zoom.svelte';
+	import { type ZoomState } from '$lib/zoom.svelte';
 	import { onMount, type Snippet } from 'svelte';
 	import { drawings } from '$lib/drawings.svelte';
 	import { goto } from '$app/navigation';
@@ -11,10 +12,11 @@
 		svgElement?: SVGSVGElement | null;
 		width: number;
 		height: number;
+		zoomState: ZoomState;
 		children: Snippet;
 	}
-	let { svgElement = $bindable(null), width = 1920, height = 1080, children }: Props = $props();
-	const { zoom, zoomIn, zoomOut, center, pan, reset, setZoomLevel } = createZoomState();
+	let { svgElement = $bindable(null), width = 1920, height = 1080, zoomState, children }: Props = $props();
+	const { zoom, zoomIn, zoomOut, center, pan, reset, setZoomLevel } = $derived(zoomState);
 
 	// let svgElement: SVGSVGElement;
 

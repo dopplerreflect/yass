@@ -1,12 +1,9 @@
 <script lang="ts">
 	import chroma from 'chroma-js';
 	import DrSvg from '$lib/components/DrSvg.svelte';
-	import {
-		anglesArray,
-		radialPoint,
-		radialPointString,
-		type Circle,
-	} from '@dopplerreflect/geometry';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
+	import { anglesArray, radialPoint, radialPointString, type Circle } from '@dopplerreflect/geometry';
 	const width = 1920;
 	const height = 1080;
 
@@ -18,7 +15,7 @@
 	const circles: Circle[] = radii.map((r) => ({ r, x: 0, y: 0 }));
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<filter id="glow">
 			<feGaussianBlur stdDeviation={s * 3} result="blur1" />
@@ -91,11 +88,6 @@
 			/>
 		</pattern>
 	</defs>
-	<rect
-		x={-width / 2}
-		y={-height / 2}
-		{...{ width, height }}
-		fill={chroma.oklch(0, 0.15, 240).hex()}
-	/>
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill={chroma.oklch(0, 0.15, 240).hex()} />
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#a)" />
 </DrSvg>

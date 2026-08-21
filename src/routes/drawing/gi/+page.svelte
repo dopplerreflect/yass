@@ -2,6 +2,8 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import { anglesArray, goldenCircles, PHI, radialPoint } from '@dopplerreflect/geometry';
 	import { ObjectTracker } from '$lib/object-tracker';
 	import { rotateAndAddLines, segmentsToPolygon } from '$lib/geometry';
@@ -56,7 +58,7 @@
 	`;
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#bgGradient)" />
 	{#each Object.entries(ot.circles) as [_, { x: cx, y: cy, r }]}
 		<circle {...{ cx, cy, r }} />

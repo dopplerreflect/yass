@@ -2,6 +2,8 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import { phylotaxis } from '@dopplerreflect/geometry';
 	import { Delaunay } from 'd3-delaunay';
 	import chroma from 'chroma-js';
@@ -44,7 +46,7 @@
 	}
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		{#each polygons as p, i}
 			<clipPath id={`clip-${i}`} clipPathUnits="userSpaceOnUse">

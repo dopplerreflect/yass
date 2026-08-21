@@ -2,6 +2,8 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import { phylotaxis } from '@dopplerreflect/geometry';
 	import { Delaunay } from 'd3-delaunay';
 	import chroma from 'chroma-js';
@@ -37,7 +39,7 @@
 	const hypot = Math.hypot(width / 2, height / 2);
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<filter id="shrink">
 			<feMorphology operator="erode" radius={0 * scale}></feMorphology>
@@ -46,24 +48,10 @@
 		<filter id="topLight" x="-20%" y="-20%" width="140%" height="140%">
 			<feMorphology in="SourceAlpha" operator="erode" radius={1 * scale}></feMorphology>
 			<feGaussianBlur stdDeviation={7 * scale} result="blur" />
-			<feDiffuseLighting
-				in="blur"
-				surfaceScale={5 * scale}
-				diffuseConstant="2"
-				lighting-color="#8080ff"
-				result="light"
-			>
+			<feDiffuseLighting in="blur" surfaceScale={5 * scale} diffuseConstant="2" lighting-color="#8080ff" result="light">
 				<feDistantLight azimuth="-90" elevation="5" />
 			</feDiffuseLighting>
-			<feComposite
-				in="SourceGraphic"
-				in2="light"
-				operator="arithmetic"
-				k1="0"
-				k2="1"
-				k3="0.8"
-				k4="0"
-			/>
+			<feComposite in="SourceGraphic" in2="light" operator="arithmetic" k1="0" k2="1" k3="0.8" k4="0" />
 		</filter>
 
 		<filter id="glow">
@@ -112,19 +100,12 @@
 			</feMerge>
 		</filter>
 	</defs>
-	<rect
-		x={-width / 2}
-		y={-height / 2}
-		{...{ width, height }}
-		fill={chroma.oklch(0, 0.18, 300).hex()}
-	/>
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill={chroma.oklch(0, 0.18, 300).hex()} />
 	<g id="waves" filter="url(#light)">
 		{#each radii.slice(1, radii.length) as r, i}
 			<circle
 				{r}
-				stroke={chroma
-					.oklch(0.5 - (0.5 / hypot) * r, 0.37 - (0.37 / hypot) * r, 270 + (30 / hypot) * r)
-					.hex()}
+				stroke={chroma.oklch(0.5 - (0.5 / hypot) * r, 0.37 - (0.37 / hypot) * r, 270 + (30 / hypot) * r).hex()}
 				stroke-width={waveLength / 2}
 				fill="none"
 				filter="url(#blur)"

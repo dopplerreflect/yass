@@ -1,6 +1,20 @@
 import { BROWSER } from 'esm-env';
 
-export function createZoomState() {
+export type ZoomState = {
+	zoom: {
+		level: number;
+		xOffset: number;
+		yOffset: number;
+	}
+	reset: Function;
+	zoomIn: Function;
+	zoomOut: Function;
+	setZoomLevel: Function;
+	pan: Function;
+	center: Function;
+}
+
+export function createZoomState(): ZoomState {
 	const initialZoom = {
 		level: 1,
 		xOffset: 0,

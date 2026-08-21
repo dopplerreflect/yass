@@ -1,5 +1,7 @@
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import { anglesArray, PHI, phi, radialPointString } from '@dopplerreflect/geometry';
 	const width = 1920;
 	const height = 1080;
@@ -12,7 +14,7 @@
 	];
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<g id="dotblob" transform="rotate(-90)">
 			{#each dotDefs as dotDef}

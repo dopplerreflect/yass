@@ -2,6 +2,8 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import {
 		anglesArray,
 		arrayMap,
@@ -183,7 +185,7 @@
 	const path2 = segmentsToPath(path2Segments);
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<CairoPattern hue={hue + 30} unit={radii[0] / 2} lightness={0.95} />
 		<filter id="topLight" x="-20%" y="-20%" width="140%" height="140%">
@@ -198,15 +200,7 @@
 			>
 				<feDistantLight azimuth="90" elevation="5" />
 			</feDiffuseLighting>
-			<feComposite
-				in="SourceGraphic"
-				in2="light"
-				operator="arithmetic"
-				k1="1"
-				k2="0.15"
-				k3="1"
-				k4="0"
-			/>
+			<feComposite in="SourceGraphic" in2="light" operator="arithmetic" k1="1" k2="0.15" k3="1" k4="0" />
 			<feGaussianBlur stdDeviation={0} />
 		</filter>
 		<filter id="glow">

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import { pointToString, type Line, type Point } from '@dopplerreflect/geometry';
 	import { findLineIntersections } from './intersection';
 	import { petalPath, type PathIntersectionIndices } from './petalPath';
@@ -27,15 +29,9 @@
 
 	const epicycloidPoints: Point[] = angles.map((a) => epicycloidPoint(a));
 
-	const epicycloidLineSegments: Line[] = epicycloidPoints
-		.slice(0, -1)
-		.map((p, i) => [p, epicycloidPoints[i + 1]]);
+	const epicycloidLineSegments: Line[] = epicycloidPoints.slice(0, -1).map((p, i) => [p, epicycloidPoints[i + 1]]);
 
-	const lineSegmentIntersections = findLineIntersections(
-		epicycloidLineSegments,
-		epicycloidPoints,
-		n,
-	);
+	const lineSegmentIntersections = findLineIntersections(epicycloidLineSegments, epicycloidPoints, n);
 
 	const petalPathsPoints = [
 		[0, 1, 10, 11, 18, 19, 24, 25, 28, 29],
@@ -64,9 +60,7 @@
 		[7, 6, 15],
 		[14, 6, 5],
 		[4, 5, 27],
-	].map((a) =>
-		petalPath(a as PathIntersectionIndices, lineSegmentIntersections, epicycloidLineSegments),
-	);
+	].map((a) => petalPath(a as PathIntersectionIndices, lineSegmentIntersections, epicycloidLineSegments));
 
 	const innermostRadius = Math.hypot(petalPathsPoints[0][0].x, petalPathsPoints[0][0].y);
 	const outermostRadius = Math.hypot(
@@ -93,7 +87,7 @@
 	});
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<filter id="glow">
 			<feMorphology operator="dilate" radius={2 * scale} />
@@ -115,15 +109,7 @@
 			>
 				<feDistantLight azimuth={-90} elevation={5} />
 			</feDiffuseLighting>
-			<feComposite
-				in="SourceGraphic"
-				in2="light"
-				operator="arithmetic"
-				k1={0}
-				k2={1}
-				k3={0.8}
-				k4={0}
-			/>
+			<feComposite in="SourceGraphic" in2="light" operator="arithmetic" k1={0} k2={1} k3={0.8} k4={0} />
 		</filter>
 		{#each petalPaths as { d }, i}
 			<path id={`path-${i}`} {d} />
@@ -131,13 +117,7 @@
 				<use href={`#path-${i}`} fill="white" />
 			</mask>
 		{/each}
-		<radialGradient
-			id="bgGradient"
-			gradientUnits="userSpaceOnUse"
-			cx={0}
-			cy={0}
-			r={Math.hypot(width / 2, height / 2)}
-		>
+		<radialGradient id="bgGradient" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={Math.hypot(width / 2, height / 2)}>
 			<stop offset="0" stop-color={chroma.oklch(0.75, 0.37, 300).hex()} />
 			<stop offset="1" stop-color={chroma.oklch(0, 0.185, 300).hex()} />
 		</radialGradient>

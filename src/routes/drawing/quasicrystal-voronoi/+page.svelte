@@ -2,6 +2,8 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import chroma from 'chroma-js';
 	import {
 		anglesArray,
@@ -82,29 +84,15 @@
 	}
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<filter id="topLight" x="-20%" y="-20%" width="140%" height="140%">
 			<feMorphology in="SourceAlpha" operator="erode" radius={8 * scale}></feMorphology>
 			<feGaussianBlur stdDeviation={3 * scale} result="blur" />
-			<feDiffuseLighting
-				in="blur"
-				surfaceScale={3 * scale}
-				diffuseConstant="4"
-				lighting-color="#ffffff"
-				result="light"
-			>
+			<feDiffuseLighting in="blur" surfaceScale={3 * scale} diffuseConstant="4" lighting-color="#ffffff" result="light">
 				<feDistantLight azimuth="-90" elevation="5" />
 			</feDiffuseLighting>
-			<feComposite
-				in="SourceGraphic"
-				in2="light"
-				operator="arithmetic"
-				k1="0"
-				k2="1"
-				k3="0.8"
-				k4="0"
-			/>
+			<feComposite in="SourceGraphic" in2="light" operator="arithmetic" k1="0" k2="1" k3="0.8" k4="0" />
 		</filter>
 		<filter id="blur">
 			<feGaussianBlur stdDeviation={6 * scale} />
@@ -115,12 +103,7 @@
 			</feMerge>
 		</filter>
 	</defs>
-	<rect
-		x={-width / 2}
-		y={-height / 2}
-		{...{ width, height }}
-		fill={chroma.oklch(0.01, 0.2, 300).hex()}
-	/>
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill={chroma.oklch(0.01, 0.2, 300).hex()} />
 	<g id="polygons" display="block">
 		{#each polygons as p, i}
 			<mask id={`polygon-mask-${i}`}>

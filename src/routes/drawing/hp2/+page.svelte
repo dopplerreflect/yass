@@ -1,5 +1,7 @@
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import GoldenHexCirclePattern from '$lib/components/GoldenHexCirclePattern.svelte';
 	import themes from './themes';
 	const scale = 1;
@@ -10,7 +12,7 @@
 	const theme = themes.d;
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<GoldenHexCirclePattern id="hp" {...{ hexRadius, theme, scale }} />
 		<filter id="lighting" x={-width / 2} y={-height / 2} {width} {height}>
@@ -56,14 +58,7 @@
 		</filter>
 	</defs>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill={'white'} />
-	<rect
-		display="block"
-		x={-width / 2}
-		y={-height / 2}
-		{...{ width, height }}
-		fill="url(#hp)"
-		filter="url(#lighting)"
-	/>
+	<rect display="block" x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#hp)" filter="url(#lighting)" />
 	<mask id="hp-paths-mask">
 		<circle r={hexRadius * Math.sqrt(3)} fill="white" />
 	</mask>

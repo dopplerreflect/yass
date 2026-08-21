@@ -1,5 +1,7 @@
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import { anglesArray, phi, radialPointString } from '@dopplerreflect/geometry';
 	import Chroma from 'chroma-js';
 	const width = 1920;
@@ -9,8 +11,7 @@
 	const r = height / 2;
 	const radii = [...Array(6).keys()].map((k) => r * phi ** k);
 	const stars = radii.map(
-		(r) =>
-			`M${[...angles.map((a, i) => radialPointString(a, i % 2 === 0 ? r : r * phi ** 2))].join('L')}Z`,
+		(r) => `M${[...angles.map((a, i) => radialPointString(a, i % 2 === 0 ? r : r * phi ** 2))].join('L')}Z`,
 	);
 	const points = [
 		radialPointString(angles2[0], radii[0]),
@@ -22,7 +23,7 @@
 	].join(' ');
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<filter id="shadow">
 			<feGaussianBlur in="SourceAlpha" stdDeviation={5} />

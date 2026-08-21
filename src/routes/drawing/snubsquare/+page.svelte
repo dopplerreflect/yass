@@ -2,21 +2,23 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import SnubSquareTilingPattern from '$lib/components/SnubSquareTilingPattern.svelte';
 	import chroma from 'chroma-js';
 	const oklch = chroma.oklch;
 
 	const width = 1920;
 	const height = 1080;
-	const colors = [
-		oklch(0.75, 0.0925, 210).hex(),
-		oklch(0.25, 0.0925, 210).hex(),
-		oklch(0.5, 0.0925, 210).hex(),
-	] as [string, string, string];
+	const colors = [oklch(0.75, 0.0925, 210).hex(), oklch(0.25, 0.0925, 210).hex(), oklch(0.5, 0.0925, 210).hex()] as [
+		string,
+		string,
+		string,
+	];
 	const unit = 20;
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<SnubSquareTilingPattern {...{ unit, colors }} erode={unit / 30} rotate={15} />
 	<path
 		display="block"

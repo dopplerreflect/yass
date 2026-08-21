@@ -2,6 +2,8 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import {
 		anglesArray,
 		lineIntersection,
@@ -116,7 +118,7 @@
 	].join('');
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="white" />
 	<g id="circles">
 		<path d={circle0path} fill-rule="evenodd" />

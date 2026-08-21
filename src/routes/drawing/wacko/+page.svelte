@@ -2,13 +2,9 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
-	import {
-		findCentroid,
-		phylotaxis,
-		polygonPointString,
-		shrinkPolygon,
-		type Point,
-	} from '@dopplerreflect/geometry';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
+	import { findCentroid, phylotaxis, polygonPointString, shrinkPolygon, type Point } from '@dopplerreflect/geometry';
 	import chroma from 'chroma-js';
 	import Spectral from 'spectral.js';
 
@@ -46,14 +42,11 @@
 	}
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<radialGradient id="rGradient" cx={0} cy={0} {r} gradientUnits="userSpaceOnUse">
 			{#each [...Array(7).keys()] as i}
-				<stop
-					offset={(1 / 7) * i}
-					stop-color={chroma.oklch(1 - (1 / 7) * (i + 1), 0.37, 30 + (270 / 7) * i).hex()}
-				/>
+				<stop offset={(1 / 7) * i} stop-color={chroma.oklch(1 - (1 / 7) * (i + 1), 0.37, 30 + (270 / 7) * i).hex()} />
 			{/each}
 		</radialGradient>
 		<mask id="polygonMask">
@@ -63,19 +56,9 @@
 		</mask>
 	</defs>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill={`black`} />
-	<rect
-		x={-width / 2}
-		y={-height / 2}
-		{...{ width, height }}
-		fill="url(#rGradient)"
-		mask="url(#polygonMask)"
-	/>
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#rGradient)" mask="url(#polygonMask)" />
 	{#each polygons as p}
-		<polygon
-			points={polygonPointString(shrinkPolygon(p, 61))}
-			fill={colorForPolygon(p)}
-			stroke="black"
-		/>
+		<polygon points={polygonPointString(shrinkPolygon(p, 61))} fill={colorForPolygon(p)} stroke="black" />
 		<!-- <polygon -->
 		<!-- points={polygonPointString(shrinkPolygon(p, 61))} -->
 		<!-- fill={chroma.oklch((1 / 13) * (i % 13), 0.37, (360 / 21) * (i % 21)).hex()} -->

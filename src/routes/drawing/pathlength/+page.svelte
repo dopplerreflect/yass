@@ -2,6 +2,8 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import { anglesArray, goldenCircles, radialPoint, radialPointString, type Circle } from '@dopplerreflect/geometry';
 	import { onMount } from 'svelte';
 	const width = 1920;
@@ -88,7 +90,7 @@
 	});
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		<style>
 			.guide {

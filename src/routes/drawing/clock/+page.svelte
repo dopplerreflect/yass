@@ -2,6 +2,8 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { createZoomState } from '$lib/zoom.svelte';
+	const zoomState = createZoomState();
 	import { ObjectTracker } from '$lib/object-tracker';
 	import {
 		anglesArray,
@@ -159,7 +161,7 @@
 		`;
 </script>
 
-<DrSvg {...{ width, height }}>
+<DrSvg {...{ width, height, zoomState }}>
 	<svelte:element this={"script"} type="text/javascript">
 		{@html clockMechanism}
 	</svelte:element>
