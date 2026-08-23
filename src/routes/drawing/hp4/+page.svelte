@@ -1,3 +1,13 @@
+<svelte:options namespace="svg" />
+
+<script module>
+	export const metadata = {
+		description: '',
+		tags: [],
+		archived: false,
+	};
+</script>
+
 <script lang="ts">
 	import chroma from 'chroma-js';
 	import DrSvg from '$lib/components/DrSvg.svelte';

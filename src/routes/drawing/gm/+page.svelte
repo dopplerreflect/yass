@@ -1,3 +1,11 @@
+<script module>
+	export const metadata = {
+		description: 'golden mean construction',
+		tags: ['golden', 'construction', 'experiment'],
+		archived: true,
+	};
+</script>
+
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
 	import { createZoomState } from '$lib/zoom.svelte';

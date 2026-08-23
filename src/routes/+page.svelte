@@ -1,5 +1,9 @@
 <script lang="ts">
-	import { drawings } from '$lib/drawings.svelte';
+	import type { Drawing } from '$lib/types';
+
+	let { data }: { drawings: Drawing[] } = $props();
+	const { drawings } = $derived(data);
+
 	const visibleDrawings = $derived(drawings.filter((d) => !d.archived));
 </script>
 
@@ -9,13 +13,7 @@
 			class="flex items-center justify-center rounded-2xl border-2 border-violet-700 bg-violet-950 p-2 drop-shadow-lg drop-shadow-violet-700 hover:drop-shadow-violet-300"
 		>
 			<a href={`/drawing/${drawing.name}`}>
-				<img
-					class="rounded-2xl"
-					width={256}
-					height={256}
-					src={`/drawings/webp/${drawing.name}.webp`}
-					alt="drawing"
-				/>
+				<img class="rounded-2xl" width={256} height={256} src={`/drawings/webp/${drawing.name}.webp`} alt="drawing" />
 				{drawing.name}
 			</a>
 		</div>

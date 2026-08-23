@@ -2,7 +2,9 @@ type Loader = () => Promise<{ default: any }>;
 
 export type Drawing = {
 	name: string;
-	archived: boolean;
+	description?: string;
+	tags?: string[];
+	archived?: boolean;
 }
 
 export type SerializedSvg = {

@@ -1,3 +1,11 @@
+<script module>
+	export const metadata = {
+		description: '',
+		tags: [],
+		archived: false,
+	};
+</script>
+
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
 	import { createZoomState } from '$lib/zoom.svelte';

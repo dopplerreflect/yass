@@ -1,8 +1,18 @@
+<svelte:options namespace="svg" />
+
+<script module>
+	export const metadata = {
+		description: '',
+		tags: [],
+		archived: true,
+	};
+</script>
+
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
 	import { createZoomState } from '$lib/zoom.svelte';
 	const zoomState = createZoomState();
-	import { anglesArray, PHI, phi, radialPointString } from '@dopplerreflect/geometry';
+	import { anglesArray, phi, radialPointString } from '@dopplerreflect/geometry';
 	const width = 1920;
 	const height = 1080;
 	const r = (height / 2) * 0.8 * phi;

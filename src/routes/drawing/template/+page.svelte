@@ -1,5 +1,13 @@
 <svelte:options namespace="svg" />
 
+<script module>
+	export const metadata = {
+		description: '',
+		tags: [],
+		archived: true,
+	};
+</script>
+
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
 	import { createZoomState } from '$lib/zoom.svelte';

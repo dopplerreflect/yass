@@ -1,7 +1,6 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-	// import { createZoomState } from '$lib/zoom.svelte';
 	import { type ZoomState } from '$lib/zoom.svelte';
 	import { onMount, type Snippet } from 'svelte';
 	import { drawings } from '$lib/drawings.svelte';
@@ -21,6 +20,7 @@
 	// let svgElement: SVGSVGElement;
 
 	async function postSVG() {
+		if (!svgElement) return;
 		const pathname = document.location.pathname.split('/');
 		const name = pathname[pathname.length - 1];
 		const body = new XMLSerializer().serializeToString(svgElement);
@@ -52,7 +52,8 @@
 		goto(`/drawing/${targetDrawing.name}`).catch((error) => console.error(error));
 	}
 
-	const keyMap: Record<string, Function> = $derived({
+	type KeyMap = Record<string, Function>;
+	const keyMap: KeyMap = $derived({
 		'+': zoomIn,
 		'-': zoomOut,
 		Enter: center,

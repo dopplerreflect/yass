@@ -1,3 +1,11 @@
+<script module>
+	export const metadata = {
+		description: 'Alpha Gradient Triangle Pattern',
+		tags: ['pattern', 'gradient', 'lighting'],
+		archived: true,
+	};
+</script>
+
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
 	import { createZoomState } from '$lib/zoom.svelte';
