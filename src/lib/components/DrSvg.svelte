@@ -52,7 +52,7 @@
 		goto(`/drawing/${targetDrawing.name}`).catch((error) => console.error(error));
 	}
 
-	const keyMap: Record<string, () => void> = {
+	const keyMap: Record<string, Function> = $derived({
 		'+': zoomIn,
 		'-': zoomOut,
 		Enter: center,
@@ -65,7 +65,7 @@
 		ArrowUp: () => pan(0, -0.1),
 		Home: () => goto('/'),
 		S: postSVG,
-	};
+	});
 
 	function handleKey(event: KeyboardEvent) {
 		const { key } = event;
