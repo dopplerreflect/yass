@@ -67,7 +67,7 @@
 			{/each}
 		</g>
 		<filter id="blur">
-			<feGaussianBlur stdDeviation={5} />
+			<feGaussianBlur stdDeviation={4} />
 			<feOffset dy={3} />
 			<feMerge>
 				<feMergeNode />
@@ -77,13 +77,16 @@
 		<style>
 			:root {
 				--stroke: gold;
-				--c0: oklch(0% 100% 300 / 0.75);
+				--c0: oklch(0% 100% 300 / 0.66);
 				--c1: oklch(100% 100% 75 / 1);
-				--c2: oklch(0% 50% 240 / 0.5);
+				--c2: oklch(50% 100% 300 / 0.25);
 				--c4: oklch(100% 100% 240);
 			}
 			rect {
-				fill: oklch(0% 100% 300);
+				fill: oklch(10% 20% 75);
+			}
+			rect.cnl {
+				fill: url(#cnl-gradient);
 			}
 			circle,
 			line {
@@ -104,16 +107,27 @@
 				stroke: var(--c1);
 			}
 		</style>
+		<mask id="cnl">
+			{#each Object.entries(ot.circles) as [_, { x: cx, y: cy, r }]}
+				<circle {...{ cx, cy, r }} />
+			{/each}
+			{#each Object.entries(ot.lines) as [_, [{ x: x1, y: y1 }, { x: x2, y: y2 }]]}
+				<line {...{ x1, y1, x2, y2 }} />
+			{/each}
+		</mask>
+		<radialGradient id="cnl-gradient" r={r2} cx={0} cy={0} gradientUnits="userSpaceOnUse">
+			<stop offset={0.0} stop-color="oklch(100% 100% 90)" />
+			<stop offset={0.145} stop-color="oklch(85% 85% 85)" />
+			<stop offset={0.236} stop-color="oklch(70% 70% 80)" />
+			<stop offset={0.381} stop-color="oklch(55% 55% 75)" />
+			<stop offset={0.618} stop-color="oklch(40% 40% 70)" />
+			<stop offset={1.0} stop-color="oklch(25% 25% 65)" />
+		</radialGradient>
 	</defs>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} />
-	<g transform="rotate(18)">
-		{#each Object.entries(ot.circles) as [_, { x: cx, y: cy, r }]}
-			<circle {...{ cx, cy, r }} />
-		{/each}
-		{#each Object.entries(ot.lines) as [_, [{ x: x1, y: y1 }, { x: x2, y: y2 }]]}
-			<line {...{ x1, y1, x2, y2 }} />
-		{/each}
-		<g filter="url(#blur)">
+	<rect class="cnl" x={-width / 2} y={-height / 2} {...{ width, height }} mask="url(#cnl)" fill="url(#cnl-gradient)" />
+	<g transform="rotate(0)">
+		<g display="block">
 			{#each anglesArray(5) as a}
 				<use href="#fifth" transform={`rotate(${a + 18})`} />
 			{/each}
