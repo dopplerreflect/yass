@@ -4,7 +4,7 @@
 	export const metadata = {
 		createdAt: '2026-07-07 20:57:22.000 -05:00',
 		description: '',
-		tags: [],
+		tags: ['pattern', 'hexagonal'],
 		archived: false,
 	};
 </script>

@@ -3,6 +3,7 @@
 	let { data }: { data: { drawings: Drawing[] } } = $props();
 
 	let hideArchived = $state(true);
+	let selectedTag = $state('');
 
 	const tags = $derived.by(() => {
 		const _set = new Set();
@@ -18,17 +19,32 @@
 		const drawings = data.drawings.toSorted(
 			(a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
 		);
-		if (hideArchived) return drawings.filter((d) => !d.archived);
-		return drawings;
+		return drawings.filter((drawing) => {
+			if (hideArchived && drawing.archived) return false;
+
+			const drawingTags = new Set(drawing.tags!.map((tag) => tag.toLowerCase()));
+
+			return selectedTag ? drawingTags.has(selectedTag) : true;
+		});
 	});
 </script>
 
 <div>
 	<nav>
-		<label for="hideArchived"
-			>Hide Archived
+		<label for="hideArchived">
+			Hide Archived
 			<input id="hideArchived" type="checkbox" bind:checked={hideArchived} />
 		</label>
+		<label for="tagSelect">
+			Tag
+			<select bind:value={selectedTag}>
+				<option value=""></option>
+				{#each tags as tag}
+					<option value={tag}>{tag}</option>
+				{/each}
+			</select>
+		</label>
+		{selectedTag}
 	</nav>
 	<div class="flex flex-wrap gap-2">
 		{#each displayedDrawings as drawing}
