@@ -1,4 +1,5 @@
 export type Drawing = {
+	createdAt: Date;
 	name: string;
 	description?: string;
 	tags?: string[];

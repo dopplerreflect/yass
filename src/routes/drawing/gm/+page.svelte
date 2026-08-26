@@ -1,5 +1,6 @@
 <script module>
 	export const metadata = {
+  createdAt: "2025-11-29 08:25:52.000 -05:00",
 		description: 'golden mean construction',
 		tags: ['golden', 'construction', 'experiment'],
 		archived: true,

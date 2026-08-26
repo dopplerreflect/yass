@@ -1,5 +1,6 @@
 <script module>
 	export const metadata = {
+		createdAt: '2026-07-08 09:20:17.000 -05:00',
 		description: 'Alpha Gradient Triangle Pattern',
 		tags: ['pattern', 'gradient', 'lighting'],
 		archived: true,

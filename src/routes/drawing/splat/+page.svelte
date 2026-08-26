@@ -2,6 +2,7 @@
 
 <script module>
 	export const metadata = {
+  createdAt: "2025-07-29 15:41:22.000 -05:00",
 		description: '',
 		tags: [],
 		archived: false,
