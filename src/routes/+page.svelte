@@ -1,10 +1,18 @@
 <script lang="ts">
 	import type { Drawing } from '$lib/types';
+	let { data }: { data: { drawings: Drawing[] } } = $props();
 
-	let { data }: { drawings: Drawing[] } = $props();
-	const { drawings } = $derived(data);
-
-	const visibleDrawings = $derived(drawings.filter((d) => !d.archived));
+	const tags = $derived.by(() => {
+		const _set = new Set();
+		data.drawings.forEach((d) => {
+			if (d.tags) {
+				d.tags.forEach((t) => _set.add(t));
+			}
+		});
+		return _set;
+	});
+	$inspect(tags);
+	const visibleDrawings = $derived(data.drawings.filter((d) => !d.archived));
 </script>
 
 <div class="flex flex-wrap gap-2">
