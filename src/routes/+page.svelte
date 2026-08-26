@@ -25,6 +25,7 @@
 			<a href={`/drawing/${drawing.name}`}>
 				<img class="rounded-2xl" width={256} height={256} src={`/drawings/webp/${drawing.name}.webp`} alt="drawing" />
 				{drawing.name}
+				{drawing.createdAt.toString().split(' ')[0]}
 			</a>
 		</div>
 	{/each}
