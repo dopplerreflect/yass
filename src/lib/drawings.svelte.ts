@@ -1,4 +1,9 @@
-import type { Drawing } from '$lib/types.d';
+export type Drawing = {
+	name: string;
+	description?: string;
+	tags?: string[];
+	archived?: boolean;
+}
 
 
 const modules = import.meta.glob('../routes/drawing/**/+page.svelte');

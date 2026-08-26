@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Drawing } from '$lib/types';
+	import type { Drawing } from '$lib/drawings.svelte';
 	let { data }: { data: { drawings: Drawing[] } } = $props();
 
 	const tags = $derived.by(() => {

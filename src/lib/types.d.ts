@@ -1,11 +1,6 @@
-type Loader = () => Promise<{ default: any }>;
+declare module 'spectral.js';
 
-export type Drawing = {
-	name: string;
-	description?: string;
-	tags?: string[];
-	archived?: boolean;
-}
+type Loader = () => Promise<{ default: any }>;
 
 export type SerializedSvg = {
 	name: string;
