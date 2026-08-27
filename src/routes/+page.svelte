@@ -20,6 +20,7 @@
 			(a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
 		);
 		return drawings.filter((drawing) => {
+			if (drawing.name === 'template') return false;
 			if (hideArchived && drawing.archived) return false;
 
 			const drawingTags = new Set(drawing.tags!.map((tag) => tag.toLowerCase()));
