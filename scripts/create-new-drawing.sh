@@ -13,6 +13,8 @@ if [ -d "$DIRNAME" ]; then
   exit 1
 fi
 
+cp ./static/drawings/webp/template.webp ./static/drawings/webp/$NAME.webp
+
 mkdir -p $DIRNAME
 
 date_now=$(date '+%Y-%m-%d %H:%M:%S.000 %:z')
