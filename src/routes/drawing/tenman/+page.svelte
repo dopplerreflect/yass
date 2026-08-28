@@ -10,6 +10,7 @@
 </script>
 
 <script lang="ts">
+	import chroma from 'chroma-js';
 	import DrSvg from '$lib/components/DrSvg.svelte';
 	import { createZoomState } from '$lib/zoom.svelte';
 	const zoomState = createZoomState();
@@ -40,18 +41,34 @@
 		['M', 157, 307, 147, 311, 3, 182, 99, 376, 126, 308, 'Z'],
 		['M', 182, 422, 3, 424, 170, 412, 148, 529, 99, 527, 'Z'],
 	].map((a) => segmentsToPath(a, ot));
+	const foopaths: string[] = [
+		['M', 169, 84, 42, 'Z'],
+		['M', 157, 85, 43, 'Z'],
+		['M', 182, 96, 55, 'Z'],
+		['M', 151, 89, 26, 175, 'Z'],
+		['M', 145, 104, 20, 192, 'Z'],
+	].map((a) => segmentsToPath(a, ot));
+	const colorVars = `
+		<style>
+			:root {
+				--color1: ${chroma.oklch(0.5, 0.37, 300, 0.03).hex()};
+				--color2: ${chroma.oklch(0.5, 0.37, 180, 0.03).hex()};
+			}
+		</style>
+	`;
 </script>
 
 <DrSvg {...{ width, height, zoomState }}>
 	<defs>
+		{@html colorVars}
 		<style>
 			circle,
 			line {
-				display: block;
+				display: none;
 				stroke: #ffffff;
 			}
 			circle {
-				display: block;
+				display: none;
 				stroke: blue;
 				fill: none;
 			}
@@ -63,7 +80,7 @@
 			}
 			text {
 				display: none;
-				font-size: 0.75em;
+				font-size: 1em;
 				fill: yellow;
 				font-weight: bold;
 				text-anchor: middle;
@@ -71,14 +88,20 @@
 			}
 			#threestars {
 				display: block;
-				fill: white;
-				opacity: 0.5;
-				stroke: white;
+				fill: var(--color2);
+			}
+			.foopath {
+				fill: var(--color1);
 			}
 		</style>
 		<g id="threestars">
 			{#each starpaths as d}
 				<path {d} />
+			{/each}
+		</g>
+		<g id="foopaths">
+			{#each foopaths as d}
+				<path class="foopath" {d} />
 			{/each}
 		</g>
 	</defs>
@@ -88,6 +111,9 @@
 	{/each}
 	{#each Object.entries(ot.lines) as [_, [{ x: x1, y: y1 }, { x: x2, y: y2 }]]}
 		<line {...{ x1, y1, x2, y2 }} />
+	{/each}
+	{#each anglesArray(10, 0) as a}
+		<use href="#foopaths" transform={`rotate(${a})`} />
 	{/each}
 	{#each angles as a}
 		<use href="#threestars" transform={`rotate(${a})`} />
