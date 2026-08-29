@@ -10,13 +10,14 @@
 </script>
 
 <script lang="ts">
+	import chroma from 'chroma-js';
 	import DrSvg from '$lib/components/DrSvg.svelte';
 	import { segmentsToPath } from '$lib/geometry';
 	import { ObjectTracker } from '$lib/object-tracker';
 	import { createZoomState } from '$lib/zoom.svelte';
 	import { anglesArray, goldenCircles, goldenRadii } from '@dopplerreflect/geometry';
 	const zoomState = createZoomState();
-	const width = 1920;
+	const width = 1080;
 	const height = 1080;
 	const r = height * 0.24;
 	const radii = goldenRadii(r, 3);
@@ -50,14 +51,27 @@
 
 <DrSvg {...{ width, height, zoomState }}>
 	<defs>
-		<linearGradient id="lg0" gradientTransform="rotate(90)">
-			<stop offset={0} stop-color="darkviolet" />
-			<stop offset={1} stop-color="black" />
-		</linearGradient>
-		<linearGradient id="lg1">
-			<stop offset={0} stop-color="black" />
-			<stop offset={1} stop-color="gold" />
-		</linearGradient>
+		{#each paths0 as _, i}
+			<linearGradient id={`lg0-${i}`} gradientTransform="rotate(90)">
+				<stop
+					offset={0}
+					stop-color={chroma.oklch(1, 0.37 - (0.37 / 4 / paths0.length) * i, 300 + (120 / paths0.length) * i).hex()}
+				/>
+				<stop offset={1} stop-color={chroma.oklch(0, 0.37, 300 + (120 / paths0.length) * i).hex()} />
+			</linearGradient>
+		{/each}
+		{#each paths1 as _, i}
+			<linearGradient id={`lg1-${i}`}>
+				<stop
+					offset={0}
+					stop-color={chroma.oklch(0, (0.37 / paths1.length) * i, 60 - (120 / paths1.length) * i).hex()}
+				/>
+				<stop
+					offset={1}
+					stop-color={chroma.oklch(1 - (0.5 / paths1.length) * i, 0.37, 60 - (120 / paths1.length) * i).hex()}
+				/>
+			</linearGradient>
+		{/each}
 		<style>
 			circle {
 				stroke: red;
@@ -70,12 +84,6 @@
 				text-anchor: middle;
 				dominant-baseline: middle;
 			}
-			path.p0 {
-				fill: url(#lg0);
-			}
-			path.p1 {
-				fill: url(#lg1);
-			}
 			circle,
 			text {
 				display: none;
@@ -84,13 +92,13 @@
 	</defs>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
 	{#each angles as a}
-		{#each paths0 as d}
-			<path class="p0" {d} transform={`rotate(${a})`} />
+		{#each paths0 as d, i}
+			<path class="p0" {d} transform={`rotate(${a})`} fill={`url(#lg0-${i})`} />
 		{/each}
 	{/each}
 	{#each angles as a}
-		{#each paths1 as d}
-			<path class="p1" {d} transform={`rotate(${a})`} />
+		{#each paths1 as d, i}
+			<path class="p1" {d} transform={`rotate(${a})`} fill={`url(#lg1-${i})`} />
 		{/each}
 	{/each}
 	{#each Object.entries(ot.circles) as [_, { x: cx, y: cy, r }]}
