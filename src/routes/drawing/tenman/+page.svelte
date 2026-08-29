@@ -65,8 +65,8 @@
 		['M', 148, 170, 587, 'Z'],
 		['M', 587, 170, 566, 588, 'Z'],
 		['M', 568, 587, 588, 'Z'],
-		['M', 568, 588, 585, 441, 459, 477, 495, 513, 531, 549, 'Z'],
 	].map((a) => segmentsToPath(a, ot));
+	const centerPath = segmentsToPath(['M', 568, 588, 585, 441, 459, 477, 495, 513, 531, 549, 'Z'], ot);
 	const colorVars = `
 		<style>
 			:root {
@@ -87,8 +87,8 @@
 				stroke: #ffffff;
 			}
 			circle {
-				display: none;
-				stroke: blue;
+				display: block;
+				stroke: oklch(50% 100% 300);
 				fill: none;
 			}
 			circle.intersection {
@@ -113,7 +113,8 @@
 				display: none;
 				fill: var(--color1);
 			}
-			.barpath {
+			#figure {
+				opacity: 75%;
 			}
 		</style>
 		<g id="threestars">
@@ -124,21 +125,6 @@
 		<g id="foopaths">
 			{#each foopaths as d}
 				<path class="foopath" {d} />
-			{/each}
-		</g>
-		<g id="barpaths">
-			{#each barpaths as d, i}
-				<path
-					class="barpath"
-					{d}
-					fill={chroma
-						.oklch(
-							0.15 + (0.75 / barpaths.length) * i,
-							0.37 / 6 + (0.37 / 3 / barpaths.length) * i,
-							240 + (210 / barpaths.length) * i,
-						)
-						.hex()}
-				/>
 			{/each}
 		</g>
 		<radialGradient id="bgGradient" r={Math.hypot(width / 2, height / 2)} cx={0} cy={0} gradientUnits="userSpaceOnUse">
@@ -176,6 +162,26 @@
 				<feMergeNode in="SourceGraphic" />
 			</feMerge>
 		</filter>
+		<filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+			<feGaussianBlur in="SourceGraphic" stdDeviation="8" />
+			<feColorMatrix
+				values="
+					0.75 0 0 0 0
+					0 0.5 0 0 0
+					0 0 0 0 0
+					0 0 0 1 0
+				"
+			/>
+			<feOffset dy="3" />
+			<feMerge>
+				<feMergeNode />
+				<feMergeNode in="SourceGraphic" />
+			</feMerge>
+		</filter>
+		<radialGradient id="centerGradient" r="100%">
+			<stop offset={0} stop-color={chroma.oklch(1, 0.37 / 8, 90).hex()} />
+			<stop offset={1} stop-color={chroma.oklch(1, 0.37, 90).hex()} />
+		</radialGradient>
 	</defs>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#bgGradient)" />
 	{#each Object.entries(ot.circles) as [_, { x: cx, y: cy, r }]}
@@ -191,9 +197,25 @@
 		<use href="#threestars" transform={`rotate(${a})`} />
 	{/each}
 	<g id="figure" filter="url(#filter)">
-		{#each anglesArray(10, 0) as a}
-			<use href="#barpaths" transform={`rotate(${a})`} />
+		{#each barpaths as d, i}
+			{#each anglesArray(10, 0) as a}
+				<g id={`barpaths-${a}`} filter="url(#shadow)">
+					<path
+						transform={`rotate(${a})`}
+						class="barpath"
+						{d}
+						fill={chroma
+							.oklch(
+								0.15 + (0.75 / barpaths.length) * i,
+								0.37 / 6 + (0.37 / 3 / barpaths.length) * i,
+								240 + (210 / barpaths.length) * i,
+							)
+							.hex()}
+					/>
+				</g>
+			{/each}
 		{/each}
+		<path d={centerPath} fill="url(#centerGradient)" filter="url(#shadow)" />
 	</g>
 	{#each Object.entries(ot.intersections) as [i, { x, y }]}
 		<circle class="intersection" cx={x} cy={y} r={2} />
