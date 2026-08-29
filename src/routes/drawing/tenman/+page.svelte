@@ -48,11 +48,30 @@
 		['M', 151, 89, 26, 175, 'Z'],
 		['M', 145, 104, 20, 192, 'Z'],
 	].map((a) => segmentsToPath(a, ot));
+	const barpaths: string[] = [
+		['M', 169, 151, 228, 169, 229, 175, 'Z'],
+		['M', 169, 229, 175, 181, 229, 228, 178, 151, 228, 'Z'],
+		['M', 157, 178, 228, 229, 181, 175, 203, 147, 181, 'Z'],
+		['M', 126, 178, 157, 181, 147, 157, 'Z'],
+		['M', 157, 147, 307, 157, 308, 126, 'Z'],
+		['M', 376, 126, 308, 157, 307, 147, 311, 307, 308, 'Z'],
+		['M', 376, 308, 307, 311, 147, 386, 3, 311, 182, 'Z'],
+		['M', 99, 376, 182, 311, 3, 182, 'Z'],
+		['M', 99, 182, 3, 422, 182, 527, 'Z'],
+		['M', 99, 527, 182, 422, 3, 424, 422, 527, 529, 'Z'],
+		['M', 529, 527, 422, 424, 3, 546, 170, 424, 412, 'Z'],
+		['M', 148, 529, 412, 424, 170, 412, 'Z'],
+		['M', 148, 412, 170, 'Z'],
+		['M', 148, 170, 587, 'Z'],
+		['M', 587, 170, 566, 588, 'Z'],
+		['M', 568, 587, 588, 'Z'],
+		['M', 568, 588, 585, 441, 459, 477, 495, 513, 531, 549, 'Z'],
+	].map((a) => segmentsToPath(a, ot));
 	const colorVars = `
 		<style>
 			:root {
 				--color1: ${chroma.oklch(0.5, 0.37, 300, 0.03).hex()};
-				--color2: ${chroma.oklch(0.5, 0.37, 180, 0.03).hex()};
+				--color2: ${chroma.oklch(0.5, 0.37, 300, 0.03).hex()};
 			}
 		</style>
 	`;
@@ -87,11 +106,14 @@
 				dominant-baseline: middle;
 			}
 			#threestars {
-				display: block;
+				display: none;
 				fill: var(--color2);
 			}
 			.foopath {
+				display: none;
 				fill: var(--color1);
+			}
+			.barpath {
 			}
 		</style>
 		<g id="threestars">
@@ -104,8 +126,27 @@
 				<path class="foopath" {d} />
 			{/each}
 		</g>
+		<g id="barpaths">
+			{#each barpaths as d, i}
+				<path
+					class="barpath"
+					{d}
+					fill={chroma
+						.oklch(
+							0.15 + (0.75 / barpaths.length) * i,
+							0.37 / 6 + (0.37 / 3 / barpaths.length) * i,
+							240 + (210 / barpaths.length) * i,
+						)
+						.hex()}
+				/>
+			{/each}
+		</g>
+		<radialGradient id="bgGradient" r={Math.hypot(width / 2, height / 2)} cx={0} cy={0} gradientUnits="userSpaceOnUse">
+			<stop offset={0} stop-color={chroma.oklch(0.3, 0.37 / 4, 300).hex()} />
+			<stop offset={1} stop-color={chroma.oklch(0.0, 0.37 / 4, 240).hex()} />
+		</radialGradient>
 	</defs>
-	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#bgGradient)" />
 	{#each Object.entries(ot.circles) as [_, { x: cx, y: cy, r }]}
 		<circle {...{ cx, cy, r }} />
 	{/each}
@@ -117,6 +158,9 @@
 	{/each}
 	{#each angles as a}
 		<use href="#threestars" transform={`rotate(${a})`} />
+	{/each}
+	{#each anglesArray(10, 0) as a}
+		<use href="#barpaths" transform={`rotate(${a})`} />
 	{/each}
 	{#each Object.entries(ot.intersections) as [i, { x, y }]}
 		<circle class="intersection" cx={x} cy={y} r={2} />
