@@ -114,7 +114,7 @@
 				fill: var(--color1);
 			}
 			#figure {
-				opacity: 75%;
+				opacity: 50%;
 			}
 		</style>
 		<g id="threestars">
@@ -131,7 +131,7 @@
 			<stop offset={0} stop-color={chroma.oklch(0.25, 0.37 / 2, 300).hex()} />
 			<stop offset={1} stop-color={chroma.oklch(0.0, 0.37 / 8, 300).hex()} />
 		</radialGradient>
-		<filter id="filter">
+		<filter id="glow">
 			<feMorphology in="SourceAlpha" operator="dilate" radius={13} />
 			<feGaussianBlur stdDeviation={21} />
 			<feColorMatrix
@@ -182,6 +182,30 @@
 			<stop offset={0} stop-color={chroma.oklch(1, 0.37 / 8, 90).hex()} />
 			<stop offset={1} stop-color={chroma.oklch(1, 0.37, 90).hex()} />
 		</radialGradient>
+		{#each barpaths as _, i}
+			<linearGradient id={`lg-${i}`} gradientTransform="rotate(90)">
+				<stop
+					offset={0}
+					stop-color={chroma
+						.oklch(
+							0.75 + (0.25 / barpaths.length) * i,
+							0.37 / 8 + (0.37 / 6 / barpaths.length) * i,
+							240 + (210 / barpaths.length) * i,
+						)
+						.hex()}
+				/>
+				<stop
+					offset={1}
+					stop-color={chroma
+						.oklch(
+							0.15 + (0.75 / barpaths.length) * i,
+							0.37 / 6 + (0.37 / 1 / barpaths.length) * i,
+							240 + (210 / barpaths.length) * i,
+						)
+						.hex()}
+				/>
+			</linearGradient>
+		{/each}
 	</defs>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#bgGradient)" />
 	{#each Object.entries(ot.circles) as [_, { x: cx, y: cy, r }]}
@@ -196,22 +220,11 @@
 	{#each angles as a}
 		<use href="#threestars" transform={`rotate(${a})`} />
 	{/each}
-	<g id="figure" filter="url(#filter)">
+	<g id="figure" filter="url(#glow)">
 		{#each barpaths as d, i}
 			{#each anglesArray(10, 0) as a}
 				<g id={`barpaths-${a}`} filter="url(#shadow)">
-					<path
-						transform={`rotate(${a})`}
-						class="barpath"
-						{d}
-						fill={chroma
-							.oklch(
-								0.15 + (0.75 / barpaths.length) * i,
-								0.37 / 6 + (0.37 / 3 / barpaths.length) * i,
-								240 + (210 / barpaths.length) * i,
-							)
-							.hex()}
-					/>
+					<path transform={`rotate(${a})`} class="barpath" {d} fill={`url(#lg-${i})`} />
 				</g>
 			{/each}
 		{/each}
