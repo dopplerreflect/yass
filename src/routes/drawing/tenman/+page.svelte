@@ -18,7 +18,7 @@
 	import { anglesArray, goldenCircles, goldenRadii } from '@dopplerreflect/geometry';
 	import { rotateAndAddLines, segmentsToPath } from '$lib/geometry';
 	const ot = new ObjectTracker();
-	const width = 1080;
+	const width = 1920;
 	const height = 1080;
 	const or = height * 0.24;
 	const radii = goldenRadii(or, 3);
@@ -142,9 +142,40 @@
 			{/each}
 		</g>
 		<radialGradient id="bgGradient" r={Math.hypot(width / 2, height / 2)} cx={0} cy={0} gradientUnits="userSpaceOnUse">
-			<stop offset={0} stop-color={chroma.oklch(0.3, 0.37 / 4, 300).hex()} />
-			<stop offset={1} stop-color={chroma.oklch(0.0, 0.37 / 4, 240).hex()} />
+			<stop offset={0} stop-color={chroma.oklch(0.25, 0.37 / 2, 300).hex()} />
+			<stop offset={1} stop-color={chroma.oklch(0.0, 0.37 / 8, 300).hex()} />
 		</radialGradient>
+		<filter id="filter">
+			<feMorphology in="SourceAlpha" operator="dilate" radius={13} />
+			<feGaussianBlur stdDeviation={21} />
+			<feColorMatrix
+				values="
+					1 0 0 0 0.5
+					0 1 0 0 0.5
+					0 0 1 0 1
+					0 0 0 1 0
+				"
+				result="outerglow"
+			/>
+			<feMorphology in="SourceAlpha" operator="dilate" radius={5} />
+			<feGaussianBlur stdDeviation={13} />
+			<feColorMatrix
+				values="
+					1 0 0 0 0.5
+					0 1 0 0 0
+					0 0 1 0 1
+					0 0 0 1 0
+				"
+				result="glow"
+			/>
+			<feMorphology in="SourceAlpha" operator="dilate" radius={1} result="border" />
+			<feMerge>
+				<feMergeNode in="outerglow" />
+				<feMergeNode in="glow" />
+				<feMergeNode in="border" />
+				<feMergeNode in="SourceGraphic" />
+			</feMerge>
+		</filter>
 	</defs>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#bgGradient)" />
 	{#each Object.entries(ot.circles) as [_, { x: cx, y: cy, r }]}
@@ -159,9 +190,11 @@
 	{#each angles as a}
 		<use href="#threestars" transform={`rotate(${a})`} />
 	{/each}
-	{#each anglesArray(10, 0) as a}
-		<use href="#barpaths" transform={`rotate(${a})`} />
-	{/each}
+	<g id="figure" filter="url(#filter)">
+		{#each anglesArray(10, 0) as a}
+			<use href="#barpaths" transform={`rotate(${a})`} />
+		{/each}
+	</g>
 	{#each Object.entries(ot.intersections) as [i, { x, y }]}
 		<circle class="intersection" cx={x} cy={y} r={2} />
 		<text {...{ x, y }}>{i}</text>
