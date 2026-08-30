@@ -52,24 +52,15 @@
 <DrSvg {...{ width, height, zoomState }}>
 	<defs>
 		{#each paths0 as _, i}
-			<linearGradient id={`lg0-${i}`} gradientTransform="rotate(90)">
-				<stop
-					offset={0}
-					stop-color={chroma.oklch(1, 0.37 - (0.37 / 4 / paths0.length) * i, 300 + (120 / paths0.length) * i).hex()}
-				/>
-				<stop offset={1} stop-color={chroma.oklch(0, 0.37, 300 + (120 / paths0.length) * i).hex()} />
+			<linearGradient id={`lg0-${i}`} x1="50%" x2="50%" y1="0%" y2="100%">
+				<stop offset={0} stop-color={chroma.oklch(1, 0.37, 300 + (180 / paths0.length) * i).hex()} />
+				<stop offset={1} stop-color={chroma.oklch(0.25, 0.37, 300 + (180 / paths0.length) * i).hex()} />
 			</linearGradient>
 		{/each}
 		{#each paths1 as _, i}
 			<linearGradient id={`lg1-${i}`}>
-				<stop
-					offset={0}
-					stop-color={chroma.oklch(0, (0.37 / paths1.length) * i, 60 - (120 / paths1.length) * i).hex()}
-				/>
-				<stop
-					offset={1}
-					stop-color={chroma.oklch(1 - (0.5 / paths1.length) * i, 0.37, 60 - (120 / paths1.length) * i).hex()}
-				/>
+				<stop offset={0} stop-color={chroma.oklch(1, 0.37, 300 + (180 / paths1.length) * i).hex()} />
+				<stop offset={1} stop-color={chroma.oklch(0.25, 0.37, 300 + (180 / paths1.length) * i).hex()} />
 			</linearGradient>
 		{/each}
 		<style>
@@ -89,17 +80,37 @@
 				display: none;
 			}
 		</style>
+		<filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+			<feGaussianBlur in="SourceGraphic" stdDeviation="12" />
+			<feColorMatrix
+				values="
+					1 0 0 0 0.75
+					0 1 0 0 0.75
+					0 0 1 0 0.75
+					0 0 0 1 0
+				"
+			/>
+			<feOffset dy="0" />
+			<feMerge>
+				<feMergeNode />
+				<feMergeNode in="SourceGraphic" />
+			</feMerge>
+		</filter>
 	</defs>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
-	{#each angles as a}
-		{#each paths0 as d, i}
-			<path class="p0" {d} transform={`rotate(${a})`} fill={`url(#lg0-${i})`} />
-		{/each}
+	{#each paths0 as d, i}
+		<g filter="url(#shadow)">
+			{#each angles as a}
+				<path class="p0" {d} transform={`rotate(${a})`} fill={`url(#lg0-${i})`} />
+			{/each}
+		</g>
 	{/each}
-	{#each angles as a}
-		{#each paths1 as d, i}
-			<path class="p1" {d} transform={`rotate(${a})`} fill={`url(#lg1-${i})`} />
-		{/each}
+	{#each paths1 as d, i}
+		<g filter="url(#shadow)">
+			{#each angles as a}
+				<path class="p1" {d} transform={`rotate(${a})`} fill={`url(#lg1-${i})`} />
+			{/each}
+		</g>
 	{/each}
 	{#each Object.entries(ot.circles) as [_, { x: cx, y: cy, r }]}
 		<circle {...{ r, cx, cy }} />
