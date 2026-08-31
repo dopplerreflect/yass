@@ -11,7 +11,7 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
-	import { segmentsToPath } from '$lib/geometry';
+	import { rotateAndAddLines, segmentsToPath } from '$lib/geometry';
 	import { ObjectTracker } from '$lib/object-tracker';
 	const ot = new ObjectTracker();
 	import { createZoomState } from '$lib/zoom.svelte';
@@ -19,7 +19,8 @@
 	const zoomState = createZoomState();
 	const width = 1920;
 	const height = 1080;
-	const r = height * 0.18;
+	const angles = anglesArray(4, 0);
+	const r = height * 0.25;
 	[
 		{ r, x: 0, y: 0 },
 		{ r, x: -r, y: 0 },
@@ -54,14 +55,19 @@
 			{ x: s0, y: s3 },
 		],
 	].forEach((l) => ot.add(l as Line));
-	[
-		[12, 20],
-		[12, 87],
-		[13, 88],
-		[13, 19],
-		[17, 11],
-		[17, 76],
-	].forEach((pseudoLine) => ot.add(pseudoLine.map((i) => ot.getIntersectionPoint(i)) as Line));
+	ot.filter = ['line', 'line'];
+	rotateAndAddLines(
+		[
+			[12, 75],
+			[12, 19],
+			[12, 87],
+			[12, 20],
+			[11, 76],
+			[11, 87],
+		],
+		angles,
+		ot,
+	);
 	const paths = [['M', 12, 87, 42, 20, 'Z']].map((a) => segmentsToPath(a, ot));
 </script>
 
@@ -69,7 +75,7 @@
 	<defs>
 		<g id="paths">
 			{#each paths as d, i}
-				<path {d} />
+				<path class="lg" {d} />
 			{/each}
 		</g>
 	</defs>
@@ -91,25 +97,30 @@
 	{#each Object.entries(ot.intersections) as [i, { x, y }]}
 		<text {...{ x, y }}>{i}</text>
 	{/each}
+	<defs>
+		<linearGradient id="lg" x1="0%" y1="0%" x2="75%" y2="75%">
+			<stop offset={0} stop-color="oklch(25% 100% 300)" stop-opacity="25%" />
+			<stop offset={1} stop-color="oklch(75% 75% 300)" stop-opacity="25%" />
+		</linearGradient>
+		<style>
+			path.lg {
+				fill: url(#lg);
+			}
+			circle {
+				display: none;
+				fill: none;
+			}
+			circle,
+			line {
+				stroke: oklch(50% 50% 300);
+			}
+			text {
+				display: none;
+				fill: gold;
+				font-weight: bold;
+				text-anchor: middle;
+				dominant-baseline: middle;
+			}
+		</style>
+	</defs>
 </DrSvg>
-
-<style>
-	path {
-		fill: oklch(50% 100% 300 / 0.25);
-	}
-	circle {
-		display: none;
-		fill: none;
-	}
-	circle,
-	line {
-		stroke: oklch(50% 50% 300);
-	}
-	text {
-		display: block;
-		fill: gold;
-		font-weight: bold;
-		text-anchor: middle;
-		dominant-baseline: middle;
-	}
-</style>
