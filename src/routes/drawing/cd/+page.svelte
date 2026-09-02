@@ -319,17 +319,22 @@
 	{/each}
 	<defs>
 		<filter id="filter">
-			<feGaussianBlur in="SourceGraphic" stdDeviation={8} />
+			<feGaussianBlur in="SourceAlpha" stdDeviation={13} />
+			<feOffset dy={5} result="shadow" />
+			<feGaussianBlur in="SourceAlpha" stdDeviation={8} />
+			<feOffset dy={-3} />
 			<feColorMatrix
+				result="glow"
 				values="
-					0.25 0 0 0 0.25
-					0 0.25 0 0 0.25
-					0 0 0.25 0 0.25
-					0 0 0 1 0
-				"
+				1 0 0 0 0.25
+				0 1 0 0 0.0
+				0 0 1 0 1.0
+				0 0 0 1 0
+			"
 			/>
 			<feMerge>
-				<feMergeNode />
+				<feMergeNode in="shadow" />
+				<feMergeNode in="glow" />
 				<feMergeNode in="SourceGraphic" />
 			</feMerge>
 		</filter>
