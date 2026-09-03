@@ -312,36 +312,53 @@
 			{d}
 			fill={`oklch(${10 + (90 / paths.length) * i}% ${50 + (50 / paths.length) * i}% ${0 + (120 / paths.length) * i})`}
 			fill-rule="evenodd"
+			filter={`url(#filter-${i})`}
 		/>
 	{/each}
 	{#each Object.entries(ot.intersections) as [i, { x, y }]}
 		<text {...{ x, y }}>{i}</text>
 	{/each}
 	<defs>
-		<filter id="filter">
-			<feGaussianBlur in="SourceAlpha" stdDeviation={13} />
-			<feOffset dy={5} result="shadow" />
-			<feGaussianBlur in="SourceAlpha" stdDeviation={8} />
-			<feOffset dy={-3} />
-			<feColorMatrix
-				result="glow"
-				values="
-				1 0 0 0 0.25
-				0 1 0 0 0.0
-				0 0 1 0 1.0
+		{#each paths as _, i}
+			<filter id={`filter-${i}`}>
+				<feGaussianBlur in="SourceAlpha" stdDeviation={13} />
+				<feOffset dy={5} result="shadow" />
+				<feGaussianBlur in="SourceAlpha" stdDeviation={3} />
+				<feOffset dy={-2} />
+				<feColorMatrix
+					result="glow"
+					values="
+				0 0 0 0 1
+				0 0 0 0 1
+				0 0 0 0 0.75
 				0 0 0 1 0
 			"
-			/>
-			<feMerge>
-				<feMergeNode in="shadow" />
-				<feMergeNode in="glow" />
-				<feMergeNode in="SourceGraphic" />
-			</feMerge>
-		</filter>
+				/>
+				<feTurbulence
+					baseFrequency={`0.5 0.0005`}
+					seed={i + 1}
+					type="fractalNoise"
+					numOctaves={2}
+					result="turbulence"
+				/>
+				<feColorMatrix
+					values="
+					0.75 0 0 0 0
+					0.15 0 0.15 0 0
+					0.15 0.15 0 0 0
+					0 0 0 1 0
+				"
+				/>
+				<feComposite in2="SourceGraphic" operator="in" result="grain" />
+				<feMerge>
+					<feMergeNode in="shadow" />
+					<feMergeNode in="glow" />
+					<feMergeNode in="SourceGraphic" />
+					<feMergeNode in="grain" />
+				</feMerge>
+			</filter>
+		{/each}
 		<style>
-			path.p {
-				filter: url(#filter);
-			}
 			text {
 				display: none;
 				fill: gold;
