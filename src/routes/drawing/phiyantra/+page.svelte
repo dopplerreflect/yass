@@ -5,7 +5,7 @@
 		createdAt: '2026-08-30 10:29:41.000 -05:00',
 		description: '',
 		tags: [],
-		archived: false,
+		archived: true,
 	};
 </script>
 
