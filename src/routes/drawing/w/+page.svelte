@@ -14,7 +14,7 @@
 	import { segmentsToPath } from '$lib/geometry';
 	import { ObjectTracker } from '$lib/object-tracker';
 	import { createZoomState } from '$lib/zoom.svelte';
-	import { anglesArray, phi, radialPoint } from '@dopplerreflect/geometry';
+	import { anglesArray, radialPoint } from '@dopplerreflect/geometry';
 	const zoomState = createZoomState();
 	const width = 1080;
 	const height = 1080;
@@ -54,49 +54,23 @@
 
 <DrSvg {...{ width, height, zoomState }}>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="oklch(0% 50% 300)" />
-	{#each anglesArray(12, 0) as a}
-		<use href="#notleaf" transform={`rotate(${a})`} />
-	{/each}
-	<g filter="url(#glow)">
+	<g filter="url(#darken)">
+		{#each anglesArray(60, 0) as a}
+			<use href="#notleaf" transform={`rotate(${a})`} />
+		{/each}
+	</g>
+	<g display="block" filter="url(#glow)">
 		{#each anglesArray(12, 0) as a}
 			<use href="#leaf" transform={`rotate(${a})`} />
 		{/each}
 	</g>
-	{#each Object.entries(ota.circles) as [i, { r, x: cx, y: cy }]}
-		<circle class={Number(i) % 5 === 0 ? 'a' : 'b'} {...{ r, cx, cy }} />
-	{/each}
-	{#each Object.entries(otb.circles) as [i, { r, x: cx, y: cy }]}
-		<circle class={Number(i) % 5 === 0 ? 'c' : 'd'} {...{ r, cx, cy }} />
-	{/each}
-	{#each Object.entries(ota.intersections) as [i, { x, y }]}
-		<text class="a" {...{ x, y }}>{i}</text>
-	{/each}
-	{#each Object.entries(otb.intersections) as [i, { x, y }]}
-		<text class="b" {...{ x, y }}>{i}</text>
-	{/each}
 	<defs>
 		<g id="notleaf">
-			{#each pathsA.toSpliced(4, 1) as d}
-				<path class="c" {d} transform={`rotate(12)`} />
-				<path class="c" {d} transform={`rotate(18)`} />
-			{/each}
-			{#each pathsA.toSpliced(3, 3) as d}
-				<path class="c" {d} transform={`rotate(6)`} />
-				<path class="c" {d} transform={`rotate(24)`} />
-			{/each}
-			{#each pathsA.toSpliced(2, 5) as d}
-				<path class="c" {d} transform={'rotate(30)'} />
+			{#each pathsA as d}
+				<path class="a" {d} transform={`rotate(-0)`} />
 			{/each}
 			{#each pathsB as d}
-				<path class="d" {d} transform={`rotate(15)`} />
-			{/each}
-			{#each pathsB.toSpliced(3, 2) as d}
-				<path class="d" {d} transform={`rotate(9)`} />
-				<path class="d" {d} transform={`rotate(21)`} />
-			{/each}
-			{#each pathsB.toSpliced(2, 4) as d}
-				<path class="d" {d} transform={`rotate(3)`} />
-				<path class="d" {d} transform={`rotate(27)`} />
+				<path class="b" {d} transform={`rotate(3)`} />
 			{/each}
 		</g>
 		<g id="leaf">
@@ -121,40 +95,6 @@
 			{/each}
 		</g>
 		<style>
-			#leaf {
-				display: block;
-			}
-			circle {
-				fill: none;
-				stroke: blue;
-			}
-			circle.a,
-			circle.b {
-				display: none;
-				stroke: blue;
-			}
-			circle.c,
-			circle.d {
-				display: none;
-				stroke: purple;
-			}
-			circle.p {
-				stroke: none;
-				fill: gold;
-			}
-			text {
-				fill: gold;
-				font-weight: bold;
-				font-size: 0.25em;
-				text-anchor: middle;
-				dominant-baseline: middle;
-			}
-			text.a {
-				display: none;
-			}
-			text.b {
-				display: none;
-			}
 			path.a,
 			path.b,
 			path.c,
@@ -165,18 +105,12 @@
 			path.b {
 				fill: url(#lgb);
 			}
-			path.c {
-				fill: url(#lgc);
-			}
-			path.d {
-				fill: url(#lgc);
-			}
 		</style>
 
 		<filter id="fa">
-			<feTurbulence type="fractalNoise" baseFrequency="0.05 0.8" />
+			<feTurbulence type="fractalNoise" baseFrequency="0.05 0.8" seed="2" />
 			<feColorMatrix type="saturate" values="0" />
-			<feComposite in2="SourceGraphic" operator="arithmetic" k1={0} k2={0.15} k3={0.85} k4={0} result="a" />
+			<feComposite in2="SourceGraphic" operator="arithmetic" k1={0} k2={0.2} k3={0.8} k4={0} result="a" />
 			<feGaussianBlur in="SourceAlpha" stdDeviation={6} />
 			<feOffset dx="-3" />
 			<feMerge>
@@ -185,42 +119,22 @@
 			</feMerge>
 		</filter>
 		<filter id="glow">
-			<feGaussianBlur in="SourceAlpha" stdDeviation={13} />
-			<feColorMatrix
-				values="
-					0 0 0 0 1.0
-					0 0 0 0 1.0
-					0 0 0 0 1.0
-					0 0 0 1 0
-				"
-				result="a"
-			/>
-			<feGaussianBlur in="SourceAlpha" stdDeviation={8} />
-			<feColorMatrix
-				values="
-					0 0 0 0 0.75
-					0 0 0 0 0.0
-					0 0 0 0 1.0
-					0 0 0 1 0
-				"
-				result="b"
-			/>
-			<feGaussianBlur in="SourceAlpha" stdDeviation={5} />
-			<feColorMatrix
-				values="
-					0 0 0 0 0.25
-					0 0 0 0 0.0
-					0 0 0 0 1.0
-					0 0 0 1 0
-				"
-				result="c"
-			/>
+			<feMorphology in="SourceAlpha" operator="dilate" radius={2} />
+			<feGaussianBlur stdDeviation={3} />
 			<feMerge>
-				<feMergeNode in="a" />
-				<feMergeNode in="b" />
-				<feMergeNode in="c" />
+				<feMergeNode />
 				<feMergeNode in="SourceGraphic" />
 			</feMerge>
+		</filter>
+		<filter id="darken">
+			<feColorMatrix
+				values="
+					0 0.5 0 0 0
+					0 0 0.5 0 0
+					0.5 0 0 0 0
+					0 0 0 1 0
+				"
+			/>
 		</filter>
 		<linearGradient id="lga">
 			<stop offset="0" stop-color="oklch(50% 100% 30)" />
@@ -229,14 +143,6 @@
 		<linearGradient id="lgb">
 			<stop offset="0" stop-color="oklch(50% 100% 30)" />
 			<stop offset="1" stop-color="oklch(10% 100% 270)" />
-		</linearGradient>
-		<linearGradient id="lgc">
-			<stop offset="0" stop-color="oklch(0% 20% 270)" />
-			<stop offset="1" stop-color="oklch(10% 100% 270)" />
-		</linearGradient>
-		<linearGradient id="lgd">
-			<stop offset="0" stop-color="oklch(0% 100% 300)" />
-			<stop offset="1" stop-color="oklch(50% 100% 300)" />
 		</linearGradient>
 	</defs>
 </DrSvg>
