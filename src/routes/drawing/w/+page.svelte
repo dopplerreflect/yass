@@ -28,18 +28,32 @@
 		return `A${r} ${r} 0 0 ${sweep}`;
 	}
 	const pathsA = [
+		['M', 70, a(1), 68, a(0), 84, a(0), 86, a(1), 70, 'Z'],
+		['M', 84, a(1), 82, a(0), 99, a(0), 101, a(1), 84, 'Z'],
 		['M', 99, a(1), 97, a(0), 114, a(0), 116, a(1), 99, 'Z'],
 		['M', 114, a(1), 112, a(0), 129, a(0), 131, a(1), 114, 'Z'],
 		['M', 129, a(1), 130, a(1), 129, 'Z'],
 		['M', 130, a(0), 113, a(1), 115, a(1), 132, a(0), 130, 'Z'],
 		['M', 115, a(0), 98, a(1), 100, a(1), 117, a(0), 115, 'Z'],
+		['M', 100, a(0), 83, a(1), 85, a(1), 102, a(0), 100, 'Z'],
+		['M', 85, a(0), 69, a(1), 71, a(1), 87, a(0), 85, 'Z'],
 	].map((a) => segmentsToPath(a, ota));
 	console.log(pathsA);
-	const pathsB = [[]].map((a) => segmentsToPath(a, otb));
+	const pathsB = [
+		['M', 68, a(1), 66, a(0), 82, a(0), 84, a(1), 68, 'Z'],
+		['M', 82, a(1), 80, a(0), 97, a(0), 99, a(1), 82, 'Z'],
+		['M', 97, a(1), 95, a(0), 112, a(0), 114, a(1), 97, 'Z'],
+		['M', 112, a(1), 110, a(0), 128, a(0), 129, a(1), 112, 'Z'],
+		['M', 128, a(0), 111, a(1), 113, a(1), 130, a(0), 128, 'Z'],
+		['M', 113, a(0), 96, a(1), 98, a(1), 115, a(0), 113, 'Z'],
+		['M', 98, a(0), 81, a(1), 83, a(1), 100, a(0), 98, 'Z'],
+		['M', 83, a(0), 67, a(1), 69, a(1), 85, a(0), 83, 'Z'],
+		['M', 69, a(0), 55, a(1), 71, a(0), 69, 'Z'],
+	].map((a) => segmentsToPath(a, otb));
 </script>
 
 <DrSvg {...{ width, height, zoomState }}>
-	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="oklch(0% 50% 300)" />
 	<line x1={-width / 2} x2={width / 2} stroke="#333333" />
 	{#each anglesArray(12, 0) as a}
 		<use href="#leaf" transform={`rotate(${a})`} />
@@ -58,36 +72,43 @@
 	{/each}
 	<defs>
 		<g id="leaf">
-			{#each pathsA as d}
+			{#each pathsA.slice(2, 7) as d}
 				<path class="a" {d} />
 			{/each}
-			{#each pathsA.slice(1, 4) as d}
+			{#each pathsA.slice(3, 6) as d}
 				<path class="a" {d} transform={`rotate(-6)`} />
 				<path class="a" {d} transform={`rotate(6)`} />
 			{/each}
-			{#each pathsA.slice(2, 3) as d}
+			{#each pathsA.slice(4, 5) as d}
 				<path class="a" {d} transform={`rotate(-12)`} />
 				<path class="a" {d} transform={`rotate(12)`} />
 			{/each}
-			{#each pathsB as d}
-				<path class="b" {d} />
+			{#each pathsB.slice(2, 6) as d}
+				<path class="b" {d} transform={`rotate(3)`} />
+				<path class="b" {d} transform={`rotate(-3)`} />
+			{/each}
+			{#each pathsB.slice(3, 5) as d}
+				<path class="b" {d} transform={`rotate(9)`} />
+				<path class="b" {d} transform={`rotate(-9)`} />
 			{/each}
 		</g>
 		<style>
+			#leaf {
+				display: block;
+			}
 			circle {
 				fill: none;
 				stroke: blue;
 			}
-			circle.a {
-				stroke: red;
-			}
-			circle.c {
+			circle.a,
+			circle.b {
 				display: none;
-				stroke: orange;
+				stroke: blue;
 			}
+			circle.c,
 			circle.d {
 				display: none;
-				stroke: green;
+				stroke: purple;
 			}
 			circle.p {
 				stroke: none;
@@ -111,16 +132,29 @@
 				fill: url(#lga);
 				filter: url(#fa);
 			}
+			path.b {
+				fill: url(#lgb);
+			}
 		</style>
 
 		<filter id="fa">
 			<feTurbulence type="fractalNoise" baseFrequency="0.0001 0.5" />
 			<feColorMatrix type="saturate" values="0" />
-			<feComposite in2="SourceGraphic" operator="atop" />
+			<feComposite in2="SourceGraphic" operator="atop" result="a" />
+			<feGaussianBlur in="SourceAlpha" stdDeviation={6} />
+			<feOffset dx="-3" />
+			<feMerge>
+				<feMergeNode />
+				<feMergeNode in="a" />
+			</feMerge>
 		</filter>
 		<linearGradient id="lga">
 			<stop offset="0" stop-color="red" />
 			<stop offset="1" stop-color="gold" />
+		</linearGradient>
+		<linearGradient id="lgb">
+			<stop offset="0" stop-color="red" />
+			<stop offset="1" stop-color="blue" />
 		</linearGradient>
 	</defs>
 </DrSvg>
