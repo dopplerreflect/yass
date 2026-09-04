@@ -57,6 +57,7 @@
 	<line x1={-width / 2} x2={width / 2} stroke="#333333" />
 	{#each anglesArray(12, 0) as a}
 		<use href="#leaf" transform={`rotate(${a})`} />
+		<use href="#notleaf" transform={`rotate(${a})`} />
 	{/each}
 	{#each Object.entries(ota.circles) as [i, { r, x: cx, y: cy }]}
 		<circle class={Number(i) % 5 === 0 ? 'a' : 'b'} {...{ r, cx, cy }} />
@@ -90,6 +91,30 @@
 			{#each pathsB.slice(3, 5) as d}
 				<path class="b" {d} transform={`rotate(9)`} />
 				<path class="b" {d} transform={`rotate(-9)`} />
+			{/each}
+		</g>
+		<g id="notleaf">
+			{#each pathsB as d}
+				<path class="d" {d} transform={`rotate(15)`} />
+			{/each}
+			{#each pathsA.toSpliced(4, 1) as d}
+				<path class="c" {d} transform={`rotate(12)`} />
+				<path class="c" {d} transform={`rotate(18)`} />
+			{/each}
+			{#each pathsB.toSpliced(3, 2) as d}
+				<path class="d" {d} transform={`rotate(9)`} />
+				<path class="d" {d} transform={`rotate(21)`} />
+			{/each}
+			{#each pathsA.toSpliced(3, 3) as d}
+				<path class="c" {d} transform={`rotate(6)`} />
+				<path class="c" {d} transform={`rotate(24)`} />
+			{/each}
+			{#each pathsB.toSpliced(2, 4) as d}
+				<path class="d" {d} transform={`rotate(3)`} />
+				<path class="d" {d} transform={`rotate(27)`} />
+			{/each}
+			{#each pathsA.toSpliced(2, 5) as d}
+				<path class="c" {d} transform={'rotate(30)'} />
 			{/each}
 		</g>
 		<style>
@@ -128,17 +153,25 @@
 				display: none;
 			}
 			path.a,
-			path.b {
+			path.b,
+			path.c,
+			path.d {
 				fill: url(#lga);
 				filter: url(#fa);
 			}
 			path.b {
 				fill: url(#lgb);
 			}
+			path.c {
+				fill: url(#lgc);
+			}
+			path.d {
+				fill: url(#lgd);
+			}
 		</style>
 
 		<filter id="fa">
-			<feTurbulence type="fractalNoise" baseFrequency="0.0001 0.5" />
+			<feTurbulence type="fractalNoise" baseFrequency="0.05 0.8" />
 			<feColorMatrix type="saturate" values="0" />
 			<feComposite in2="SourceGraphic" operator="atop" result="a" />
 			<feGaussianBlur in="SourceAlpha" stdDeviation={6} />
@@ -155,6 +188,14 @@
 		<linearGradient id="lgb">
 			<stop offset="0" stop-color="red" />
 			<stop offset="1" stop-color="blue" />
+		</linearGradient>
+		<linearGradient id="lgc">
+			<stop offset="0" stop-color="blue" />
+			<stop offset="1" stop-color="purple" />
+		</linearGradient>
+		<linearGradient id="lgd">
+			<stop offset="0" stop-color="darkred" />
+			<stop offset="1" stop-color="darkblue" />
 		</linearGradient>
 	</defs>
 </DrSvg>
