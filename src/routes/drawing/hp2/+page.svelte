@@ -25,11 +25,10 @@
 
 <DrSvg {...{ width, height, zoomState }}>
 	<defs>
-		<GoldenHexCirclePattern id="hp" {...{ hexRadius, theme, scale }} />
 		<filter id="lighting" x={-width / 2} y={-height / 2} {width} {height}>
 			<feDiffuseLighting
 				in="SourceGraphic"
-				surfaceScale={2 * scale}
+				surfaceScale={3 * scale}
 				diffuseConstant={theme.diffuseConstant * scale}
 				lighting-color={theme.lighting}
 				result="light"
@@ -41,42 +40,55 @@
 				in2="light"
 				operator="arithmetic"
 				result="lit"
-				k1="1.0"
+				k1="0.0"
 				k2="1.0"
-				k3="1.0"
+				k3="1.5"
 				k4="0"
 			/>
 		</filter>
-		<filter id="glowshadow">
-			<feMorphology operator="dilate" radius={10 * scale} />
-			<feGaussianBlur stdDeviation={15 * scale} />
-			<feColorMatrix
-				values="
-				1 0 0 0.2 1.0
-				0 1 0 0.0 1.0
-				0 0 1 1.0 1.0
-				0 0 0 1.0 0
-				"
-				result="glow"
-			/>
-			<feMorphology in="SourceAlpha" operator="dilate" radius={1 * scale} />
-			<feGaussianBlur stdDeviation={10 * scale} />
-			<feOffset dy={20 * scale} result="shadow" />
-			<feMerge>
-				<feMergeNode in="shadow" />
-				<feMergeNode in="glow" />
-			</feMerge>
-		</filter>
+		<mask id="m1">
+			<radialGradient id="rg1" cx={0} cy={0} gradientUnits="userSpaceOnUse" r={Math.hypot(width / 2, height / 2)}>
+				<stop offset="0%" stop-color="black" />
+				<stop offset="38%" stop-color="white" />
+			</radialGradient>
+			<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#rg1)" />
+		</mask>
+		<mask id="m2">
+			<radialGradient id="rg2" cx={0} cy={0} gradientUnits="userSpaceOnUse" r={Math.hypot(width / 2, height / 2)}>
+				<stop offset="0%" stop-color="black" />
+				<stop offset="64%" stop-color="white" />
+			</radialGradient>
+			<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#rg2)" />
+		</mask>
+		<mask id="m3">
+			<radialGradient id="rg3" cx={0} cy={0} gradientUnits="userSpaceOnUse" r={Math.hypot(width / 2, height / 2)}>
+				<stop offset="38%" stop-color="black" />
+				<stop offset="100%" stop-color="white" />
+			</radialGradient>
+			<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#rg3)" />
+		</mask>
+		<GoldenHexCirclePattern id="hp" {...{ hexRadius, theme, scale }} />
+		<GoldenHexCirclePattern id="hp2" {...{ scale }} hexRadius={hexRadius / 2} theme={themes.c} />
+		<GoldenHexCirclePattern id="hp3" {...{ scale }} hexRadius={hexRadius / 4} theme={themes.f} />
 	</defs>
-	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill={'white'} />
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill={'oklch(25% 100% 300)'} />
 	<rect display="block" x={-width / 2} y={-height / 2} {...{ width, height }} fill="url(#hp)" filter="url(#lighting)" />
-	<mask id="hp-paths-mask">
-		<circle r={hexRadius * Math.sqrt(3)} fill="white" />
-	</mask>
-	<use display="none" href="#hp-paths" filter="url(#glowshadow)" />
-	<use display="none" href="#hp-paths" mask="url(#hp-paths-mask)" filter="url(#lighting)" />
-	<use display="none" href="#hp-g0" />
-	<use display="none" href="#hp-g1" />
-	<use display="none" href="#hp-g2" />
-	<use display="none" href="#hp-guide" />
+	<rect
+		display="block"
+		x={-width / 2}
+		y={-height / 2}
+		{...{ width, height }}
+		fill="url(#hp2)"
+		filter="url(#lighting)"
+		mask="url(#m2)"
+	/>
+	<rect
+		display="block"
+		x={-width / 2}
+		y={-height / 2}
+		{...{ width, height }}
+		fill="url(#hp3)"
+		filter="url(#lighting)"
+		mask="url(#m3)"
+	/>
 </DrSvg>
