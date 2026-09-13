@@ -12,12 +12,13 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
+	import { rotateAndAddLines, segmentsToPolygon } from '$lib/geometry';
 	import { ObjectTracker } from '$lib/object-tracker';
 	import { createZoomState } from '$lib/zoom.svelte';
-	import { anglesArray, calculateDistance, PHI, radialPoint } from '@dopplerreflect/geometry';
+	import { anglesArray, calculateDistance, PHI, radialPoint, type Line } from '@dopplerreflect/geometry';
 	const zoomState = createZoomState();
 	const ot = new ObjectTracker();
-	const width = 1080;
+	const width = 1920;
 	const height = 1080;
 	const br = height * 0.24;
 	const radii = [br, br / 2];
@@ -28,6 +29,28 @@
 	ot.add({ r: Math.hypot(br, br * Math.sqrt(3)), x: -br, y: 0 });
 	ot.add({ r: Math.hypot(br, br * Math.sqrt(3)), x: br, y: 0 });
 	ot.add({ r: calculateDistance(ot.getIntersectionPoint(53)!, ot.getIntersectionPoint(0)!), x: 0, y: 0 });
+	ot.add({ r: (br * Math.sqrt(3)) / 2, x: 0, y: 0 });
+	ot.filter = ['circle', 'circle'];
+	const polygons = [
+		[65, 28, 0, 13, 52],
+		[65, 70, 53, 74, 28],
+		[53, 74, 71, 42, 41],
+		[70, 53, 41, 0, 20],
+	].map((g) => segmentsToPolygon(g, ot));
+	const hiddenLines: Line[] = [
+		[65, 28],
+		[28, 74],
+		[28, 0],
+	].map((g) => [ot.getIntersectionPoint(g[0])!, ot.getIntersectionPoint(g[1])!] as Line);
+	const visibleLines: Line[] = [
+		[70, 53],
+		[53, 74],
+		[53, 41],
+		[41, 42],
+		[41, 0],
+		[74, 71],
+		[71, 42],
+	].map((g) => [ot.getIntersectionPoint(g[0])!, ot.getIntersectionPoint(g[1])!] as Line);
 </script>
 
 <DrSvg {...{ width, height, zoomState }}>
@@ -35,16 +58,62 @@
 	{#each Object.entries(ot.circles) as [_, { r, x: cx, y: cy }]}
 		<circle {...{ r, cx, cy }} />
 	{/each}
+	{#each anglesArray(3, 0) as a}
+		{#each hiddenLines as [{ x: x1, y: y1 }, { x: x2, y: y2 }]}
+			<line class="obscured" {...{ x1, y1, x2, y2 }} transform={`rotate(${a})`} />
+		{/each}
+	{/each}
+	{#each anglesArray(3, 0) as a, ai}
+		{#each polygons as points, pi}
+			<polygon class={`a${ai} p${pi}`} {points} transform={`rotate(${a})`} />
+		{/each}
+	{/each}
+	{#each anglesArray(3, 0) as a}
+		{#each visibleLines as [{ x: x1, y: y1 }, { x: x2, y: y2 }]}
+			<line class="visible" {...{ x1, y1, x2, y2 }} transform={`rotate(${a})`} />
+		{/each}
+	{/each}
 	{#each Object.entries(ot.intersections) as [i, { x, y }]}
 		<text {...{ x, y }}>{i}</text>
 	{/each}
 	<defs>
 		<style>
 			circle {
-				stroke: blue;
+				stroke: oklch(50% 50% 300);
 				fill: none;
 			}
+			line {
+				stroke: blue;
+				stroke-width: 3;
+			}
+			line.obscured {
+				stroke: oklch(50% 100% 210);
+			}
+			line.visible {
+				stroke: oklch(50% 100% 210);
+			}
+			polygon.a0.p0,
+			polygon.a2.p0,
+			polygon.a1.p2,
+			polygon.a2.p2,
+			polygon.a2.p3 {
+				fill: oklch(60% 100% 90/ 0.5);
+			}
+			polygon.a1.p0,
+			polygon.a0.p1,
+			polygon.a1.p1,
+			polygon.a0.p3,
+			polygon.a1.p3 {
+				fill: oklch(80% 100% 90/ 0.5);
+			}
+			polygon.a0.p2 {
+				fill: oklch(100% 100% 90/ 0.5);
+			}
+			polygon.a2.p1 {
+				fill: oklch(40% 100% 90/ 0.5);
+			}
 			text {
+				display: none;
 				fill: gold;
 				font-weight: bold;
 				text-anchor: middle;
