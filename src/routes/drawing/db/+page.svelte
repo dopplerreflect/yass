@@ -51,32 +51,51 @@
 		[74, 71],
 		[71, 42],
 	].map((g) => [ot.getIntersectionPoint(g[0])!, ot.getIntersectionPoint(g[1])!] as Line);
+	const css = `
+		<style>
+			:root {
+				--faceLightness: 95%;
+				--faceLightnessDelta: 15%;
+				--faceHue: 90;
+				--faceOpacity: 0.66;
+			}
+		</style>
+	`;
 </script>
 
 <DrSvg {...{ width, height, zoomState }}>
-	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="black" />
-	{#each Object.entries(ot.circles) as [_, { r, x: cx, y: cy }]}
-		<circle {...{ r, cx, cy }} />
-	{/each}
-	{#each anglesArray(3, 0) as a}
-		{#each hiddenLines as [{ x: x1, y: y1 }, { x: x2, y: y2 }]}
-			<line class="obscured" {...{ x1, y1, x2, y2 }} transform={`rotate(${a})`} />
+	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="oklch(0% 33% 300)" />
+	<g id="circles" filter="url(#glowblur)">
+		{#each Object.entries(ot.circles) as [_, { r, x: cx, y: cy }]}
+			<circle {...{ r, cx, cy }} />
 		{/each}
-	{/each}
-	{#each anglesArray(3, 0) as a, ai}
+	</g>
+	<g id="rearLines" filter="url(#glowblur)">
+		{#each anglesArray(3, 0) as a}
+			{#each hiddenLines as [{ x: x1, y: y1 }, { x: x2, y: y2 }]}
+				<line class="obscured" {...{ x1, y1, x2, y2 }} transform={`rotate(${a})`} />
+			{/each}
+		{/each}
+	</g>
+	<g id="faces">
 		{#each polygons as points, pi}
-			<polygon class={`a${ai} p${pi}`} {points} transform={`rotate(${a})`} />
+			{#each anglesArray(3, 0) as a, ai}
+				<polygon class={`a${ai} p${pi}`} {points} transform={`rotate(${a})`} />
+			{/each}
 		{/each}
-	{/each}
-	{#each anglesArray(3, 0) as a}
-		{#each visibleLines as [{ x: x1, y: y1 }, { x: x2, y: y2 }]}
-			<line class="visible" {...{ x1, y1, x2, y2 }} transform={`rotate(${a})`} />
+	</g>
+	<g id="frontLines" filter="url(#glowblur)">
+		{#each anglesArray(3, 0) as a}
+			{#each visibleLines as [{ x: x1, y: y1 }, { x: x2, y: y2 }]}
+				<line class="visible" {...{ x1, y1, x2, y2 }} transform={`rotate(${a})`} />
+			{/each}
 		{/each}
-	{/each}
+	</g>
 	{#each Object.entries(ot.intersections) as [i, { x, y }]}
 		<text {...{ x, y }}>{i}</text>
 	{/each}
 	<defs>
+		{@html css}
 		<style>
 			circle {
 				stroke: oklch(50% 50% 300);
@@ -97,20 +116,28 @@
 			polygon.a1.p2,
 			polygon.a2.p2,
 			polygon.a2.p3 {
-				fill: oklch(60% 100% 90/ 0.5);
+				fill: oklch(
+					calc(var(--faceLightness) - var(--faceLightnessDelta) * 2) 100% var(--faceHue) / var(--faceOpacity)
+				);
 			}
 			polygon.a1.p0,
 			polygon.a0.p1,
 			polygon.a1.p1,
 			polygon.a0.p3,
 			polygon.a1.p3 {
-				fill: oklch(80% 100% 90/ 0.5);
+				fill: oklch(
+					calc(var(--faceLightness) - var(--faceLightnessDelta) * 1) 100% var(--faceHue) / var(--faceOpacity)
+				);
 			}
 			polygon.a0.p2 {
-				fill: oklch(100% 100% 90/ 0.5);
+				fill: oklch(
+					calc(var(--faceLightness) - var(--faceLightnessDelta) * 0) 100% var(--faceHue) / var(--faceOpacity)
+				);
 			}
 			polygon.a2.p1 {
-				fill: oklch(40% 100% 90/ 0.5);
+				fill: oklch(
+					calc(var(--faceLightness) - var(--faceLightnessDelta) * 3) 100% var(--faceHue) / var(--faceOpacity)
+				);
 			}
 			text {
 				display: none;
@@ -120,5 +147,12 @@
 				dominant-baseline: middle;
 			}
 		</style>
+		<filter id="glowblur">
+			<feGaussianBlur stdDeviation="3" />
+			<feMerge>
+				<feMergeNode />
+				<feMergeNode in="SourceGraphic" />
+			</feMerge>
+		</filter>
 	</defs>
 </DrSvg>
