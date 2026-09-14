@@ -18,9 +18,9 @@
 	import { anglesArray, calculateDistance, PHI, radialPoint, type Line } from '@dopplerreflect/geometry';
 	const zoomState = createZoomState();
 	const ot = new ObjectTracker();
-	const width = 1920;
+	const width = 1080;
 	const height = 1080;
-	const br = height * 0.24;
+	const br = height * 0.16;
 	const radii = [br, br / 2];
 	const angles = anglesArray(6, 0);
 	angles.forEach((a) => {
@@ -30,6 +30,10 @@
 	ot.add({ r: Math.hypot(br, br * Math.sqrt(3)), x: br, y: 0 });
 	ot.add({ r: calculateDistance(ot.getIntersectionPoint(53)!, ot.getIntersectionPoint(0)!), x: 0, y: 0 });
 	ot.add({ r: (br * Math.sqrt(3)) / 2, x: 0, y: 0 });
+	ot.add({ r: Math.hypot(br, br * Math.sqrt(3)), ...radialPoint(60, br) });
+	ot.add({ r: Math.hypot(br, br * Math.sqrt(3)), ...radialPoint(-60, br) });
+	ot.add({ r: Math.hypot(br, br * Math.sqrt(3)), ...radialPoint(120, br) });
+	ot.add({ r: Math.hypot(br, br * Math.sqrt(3)), ...radialPoint(-120, br) });
 	ot.filter = ['circle', 'circle'];
 	const polygons = [
 		[65, 28, 0, 13, 52],
@@ -57,7 +61,7 @@
 				--faceLightness: 95%;
 				--faceLightnessDelta: 15%;
 				--faceHue: 90;
-				--faceOpacity: 0.66;
+				--faceOpacity: 0.5;
 			}
 		</style>
 	`;
@@ -99,6 +103,7 @@
 		<style>
 			circle {
 				stroke: oklch(50% 50% 300);
+				stroke-width: 2;
 				fill: none;
 			}
 			line {
