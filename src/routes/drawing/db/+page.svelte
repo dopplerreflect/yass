@@ -12,10 +12,10 @@
 
 <script lang="ts">
 	import DrSvg from '$lib/components/DrSvg.svelte';
-	import { rotateAndAddLines, segmentsToPolygon } from '$lib/geometry';
+	import { segmentsToPolygon } from '$lib/geometry';
 	import { ObjectTracker } from '$lib/object-tracker';
 	import { createZoomState } from '$lib/zoom.svelte';
-	import { anglesArray, calculateDistance, PHI, radialPoint, type Line } from '@dopplerreflect/geometry';
+	import { anglesArray, calculateDistance, radialPoint, type Line } from '@dopplerreflect/geometry';
 	const zoomState = createZoomState();
 	const ot = new ObjectTracker();
 	const width = 1080;
@@ -104,6 +104,7 @@
 			circle {
 				stroke: oklch(50% 50% 300);
 				stroke-width: 2;
+				stroke-dasharray: 2 0.54%;
 				fill: none;
 			}
 			line {
