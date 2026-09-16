@@ -15,19 +15,20 @@
 	import { segmentsToPolygon } from '$lib/geometry';
 	import { ObjectTracker } from '$lib/object-tracker';
 	import { createZoomState } from '$lib/zoom.svelte';
-	import { anglesArray, calculateDistance, radialPoint, type Line } from '@dopplerreflect/geometry';
+	import { anglesArray, calculateDistance, radialPoint } from '@dopplerreflect/geometry';
 	const zoomState = createZoomState();
 	const ot = new ObjectTracker();
 	const width = 1080;
 	const height = 1080;
-	const br = height * 0.16;
+	const br = height * 0.33;
 	const radii = [Math.hypot(br, br * Math.sqrt(3)), br];
 	const angles = anglesArray(6, 0);
 	angles.forEach((a) => {
 		radii.forEach((r) => ot.add({ r, ...radialPoint(a, br) }));
 		ot.add([{ x: 0, y: 0 }, radialPoint(a - 30, br * Math.sqrt(3))]);
 	});
-	ot.add({ r: calculateDistance(ot.getIntersectionPoint(21)!, ot.getIntersectionPoint(0)!), x: 0, y: 0 });
+	const dr = calculateDistance(ot.getIntersectionPoint(21)!, ot.getIntersectionPoint(0)!);
+	ot.add({ r: dr, x: 0, y: 0 });
 	ot.add({ r: (br * Math.sqrt(3)) / 2, x: 0, y: 0 });
 	[].forEach((l) => ot.add([ot.getIntersectionPoint(l[0])!, ot.getIntersectionPoint(l[1])!]));
 	const polygons = [
@@ -36,8 +37,6 @@
 		[48, 60, 37, 21, 15],
 		[15, 0, 47, 60, 56],
 	].map((g) => segmentsToPolygon(g, ot));
-	const hiddenLines: Line[] = [].map((g) => [ot.getIntersectionPoint(g[0])!, ot.getIntersectionPoint(g[1])!] as Line);
-	const visibleLines: Line[] = [].map((g) => [ot.getIntersectionPoint(g[0])!, ot.getIntersectionPoint(g[1])!] as Line);
 	const css = `
 		<style>
 			:root {
@@ -52,18 +51,27 @@
 
 <DrSvg {...{ width, height, zoomState }}>
 	<rect x={-width / 2} y={-height / 2} {...{ width, height }} fill="oklch(0% 33% 300)" />
-	<g id="circles" filter="url(#glowblur)">
-		{#each Object.entries(ot.circles) as [_, { r, x: cx, y: cy }]}
-			<circle {...{ r, cx, cy }} />
-		{/each}
-		{#each Object.entries(ot.lines) as [_, [{ x: x1, y: y1 }, { x: x2, y: y2 }]]}
-			<line {...{ x1, y1, x2, y2 }} />
+	<g id="rearFaces">
+		{#each polygons.slice(0, 2) as points, pi}
+			{#each anglesArray(3, 0) as a, ai}
+				<polygon class={`a${ai} p${pi}`} {points} transform={`rotate(${a})`} />
+			{/each}
 		{/each}
 	</g>
-	<g id="faces">
-		{#each polygons as points, pi}
+	<g id="masked" mask="url(#dr-mask)">
+		<g id="circles" filter="url(#glowblur)">
+			{#each Object.entries(ot.circles) as [_, { r, x: cx, y: cy }]}
+				<circle {...{ r, cx, cy }} />
+			{/each}
+			{#each Object.entries(ot.lines) as [_, [{ x: x1, y: y1 }, { x: x2, y: y2 }]]}
+				<line {...{ x1, y1, x2, y2 }} />
+			{/each}
+		</g>
+	</g>
+	<g id="frontFaces">
+		{#each polygons.slice(2, 4) as points, pi}
 			{#each anglesArray(3, 0) as a, ai}
-				<polygon class={`a${ai} p${pi}`} {points} transform={`rotate(${a})`} filter="url(#glowblur)" />
+				<polygon class={`a${ai} p${pi}`} {points} transform={`rotate(${a})`} />
 			{/each}
 		{/each}
 	</g>
@@ -71,24 +79,29 @@
 		<text {...{ x, y }}>{i}</text>
 	{/each}
 	<defs>
+		<mask id="dr-mask">
+			<circle class="mask" r={dr} />
+		</mask>
 		{@html css}
 		<style>
 			circle,
 			line {
 				display: block;
-				stroke: oklch(50% 50% 300);
+				stroke: oklch(100% 100% 90);
 				stroke-width: 2;
 				fill: none;
 			}
-			line.obscured {
-				stroke: oklch(50% 100% 210);
-			}
-			line.visible {
-				stroke: oklch(50% 100% 210);
+			circle.mask {
+				fill: white;
 			}
 			polygon {
-				fill: oklch(0% 100% 300 / 0.5);
-				stroke: oklch(100% 100% 150);
+				fill: oklch(100% 100% 60 / 0.95);
+				stroke: oklch(30% 100% 300);
+				stroke-width: 2;
+			}
+			#rearFaces polygon {
+				fill: oklch(0% 100% 300);
+				stroke: oklch(30% 100% 300);
 			}
 			text {
 				display: none;
