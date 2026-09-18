@@ -1,5 +1,5 @@
 import { type Line } from "@dopplerreflect/geometry";
-import { rotateLineAroundOrigin } from "./rotateLineAroundOrigin";
+import { radialCopy } from '@dopplerreflect/geometry'
 import type { ObjectTracker } from "$lib/object-tracker";
 type PseudoLine = [number, number];
 
@@ -8,6 +8,6 @@ export function rotateAndAddLines(lines: (Line | PseudoLine)[], angles: number[]
 		let line: Line | null = null;
 		if (typeof input[0] === 'object' && typeof input[1] === 'object') line = input as Line;
 		else line = input.map((n) => ot.getIntersectionPoint(n as number)) as Line;
-		return angles.forEach((angle) => ot.add(rotateLineAroundOrigin(line, angle - 0)));
+		return radialCopy(line, angles).forEach(l => ot.add(l))
 	});
 }
