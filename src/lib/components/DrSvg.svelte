@@ -6,7 +6,7 @@
 	import { onMount, type Snippet } from 'svelte';
 	import { drawings } from '$lib/drawings.svelte';
 	import { goto } from '$app/navigation';
-	import type { Drawing } from '$lib/types';
+	import type { Drawing } from '$lib/drawings.svelte';
 
 	interface Props {
 		svgElement?: SVGSVGElement | null;
