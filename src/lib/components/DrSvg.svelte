@@ -1,6 +1,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
+	import config from '../../config.json';
 	import { type ZoomState } from '$lib/zoom.svelte';
 	import { onMount, type Snippet } from 'svelte';
 	import { drawings } from '$lib/drawings.svelte';
@@ -20,7 +21,7 @@
 	// let svgElement: SVGSVGElement;
 
 	async function postSVG() {
-		if (!svgElement) return;
+		if (!svgElement || !config.generateThumbnail) return;
 		const pathname = document.location.pathname.split('/');
 		const name = pathname[pathname.length - 1];
 		const body = new XMLSerializer().serializeToString(svgElement);
