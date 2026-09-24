@@ -55,6 +55,12 @@ export class ObjectTracker {
 		// console.log("what's this?", object);
 	}
 
+	line(a: number, b: number): Line {
+		const line = [this.getIntersectionPoint(a)!, this.getIntersectionPoint(b)!] as Line;
+		this.add(line)
+		return line;
+	}
+
 	addIntersection(object: Point, type: IntersectionType): void {
 		const existingPoints = Object.values([...this._intersections].map(([_, v]) => v.point))
 		const likelyIdenticalPoint = this.findNearbyPoint(object, existingPoints, 1)
