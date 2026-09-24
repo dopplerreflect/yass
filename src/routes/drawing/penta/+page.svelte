@@ -24,19 +24,15 @@
 	const zoomState = createZoomState();
 	const width = 1920;
 	const height = 1080;
-	const r = height * 0.48;
+	const r = height * 0.75;
 	const angles = anglesArray(10);
 	const radii = goldenRadii(r, 7);
-	const rt = (radii[1] - radii[2]) / 2;
 	const circles: Circle[] = [
-		...radii.map((r) => ({ r, x: 0, y: 0 })),
-		...angles.map((a) => ({ r: radii[2], ...radialPoint(a, radii[1]) })),
-		...angles.map((a) => ({ r: radii[3], ...radialPoint(a, radii[2]) })),
-		...angles.map((a) => ({ r: radii[4], ...radialPoint(a, radii[3]) })),
-		...angles.map((a) => ({ r: radii[5], ...radialPoint(a, radii[4]) })),
-		...angles.map((a) => ({ r: radii[6], ...radialPoint(a, radii[5]) })),
+		...[...Array(5).keys()]
+			.map((i) => [...angles.map((a) => ({ r: radii[i + 2], ...radialPoint(a, radii[i + 1]) }))])
+			.flat(),
 	];
-	const sw = PHI ** 2;
+	const sw = PHI ** 4;
 </script>
 
 <DrSvg {...{ width, height, zoomState }}>
@@ -47,46 +43,26 @@
 				<circle {...{ r, cx, cy }} />
 			{/each}
 		</g>
+		<filter id="b">
+			<feGaussianBlur stdDeviation="2" />
+			<feMerge>
+				<feMergeNode />
+				<feMergeNode in="SourceGraphic" />
+			</feMerge>
+		</filter>
 	</defs>
-	<use href="#fig" transform={`scale(${phi ** 2})`} />
-	{#each angles as a}
-		<use
-			href="#fig"
-			transform={`translate(${pointToString(radialPoint(a, radii[0] + radii[1]))}) scale(1)`}
-			stroke-width={sw * phi ** 4}
-			stroke="indigo"
-		/>
-		<use
-			href="#fig"
-			transform={`translate(${pointToString(radialPoint(a, radii[0]))}) scale(${phi})`}
-			stroke-width={sw * phi ** 3}
-			stroke="blue"
-		/>
-		<use
-			href="#fig"
-			transform={`translate(${pointToString(radialPoint(a, radii[1]))}) scale(${phi ** 2})`}
-			stroke-width={sw * phi ** 2}
-			stroke="green"
-		/>
-		<use
-			href="#fig"
-			transform={`translate(${pointToString(radialPoint(a, radii[2]))}) scale(${phi ** 3})`}
-			stroke-width={sw * phi}
-			stroke="yellow"
-		/>
-		<use
-			href="#fig"
-			transform={`translate(${pointToString(radialPoint(a, radii[3]))}) scale(${phi ** 4})`}
-			stroke-width={sw}
-			stroke="orange"
-		/>
-		<use
-			href="#fig"
-			transform={`translate(${pointToString(radialPoint(a, radii[4]))}) scale(${phi ** 5})`}
-			stroke-width={sw * PHI}
-			stroke="red"
-		/>
-	{/each}
+	<g filter="url(#b)">
+		{#each [...Array(7).keys()] as i}
+			{#each angles as a}
+				<use
+					href="#fig"
+					transform={`translate(${pointToString(radialPoint(a, radii[i]))}) scale(${phi ** i})`}
+					stroke-width={sw * phi ** (7 - i)}
+					stroke={`oklch(${52 + 8 * i}% 100% ${210 + (360 / 7) * i})`}
+				/>
+			{/each}
+		{/each}
+	</g>
 	<defs>
 		<style>
 			circle {
