@@ -60,6 +60,8 @@
 						height={256}
 						src={`/drawings/webp/${drawing.name}.webp`}
 					/>
+					{drawing.name}
+					{Intl.DateTimeFormat('en-US', { dateStyle: 'short' }).format(new Date(drawing.createdAt))}
 				</a>
 			</div>
 		{/each}
