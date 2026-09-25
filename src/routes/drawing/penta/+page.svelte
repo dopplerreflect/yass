@@ -33,6 +33,7 @@
 			.flat(),
 	];
 	const sw = PHI ** 4;
+	const numIters = 7;
 </script>
 
 <DrSvg {...{ width, height, zoomState }}>
@@ -52,13 +53,13 @@
 		</filter>
 	</defs>
 	<g filter="url(#b)">
-		{#each [...Array(7).keys()] as i}
+		{#each [...Array(numIters).keys()] as i}
 			{#each angles as a}
 				<use
 					href="#fig"
 					transform={`translate(${pointToString(radialPoint(a, radii[i]))}) scale(${phi ** i})`}
-					stroke-width={sw * phi ** (7 - i)}
-					stroke={`oklch(${52 + 8 * i}% 100% ${210 + (360 / 7) * i})`}
+					stroke-width={sw * phi ** (numIters - i)}
+					stroke={`oklch(${52 + 8 * i}% 100% ${210 + (360 / numIters) * i})`}
 				/>
 			{/each}
 		{/each}
