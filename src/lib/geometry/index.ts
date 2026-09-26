@@ -1,3 +1,5 @@
 export * from './rotateLineAroundOrigin'
 export * from './rotateAndAddLines'
 export * from './segmentsToPath'
+export * from './petalPathFromLine'
+export * from './lineAngle'
