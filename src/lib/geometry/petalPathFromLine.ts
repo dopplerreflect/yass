@@ -14,7 +14,7 @@ export function petalPathFromLine(line: Line, skipMCommand = false, line2: Line 
 		const d = (calculateDistance(...line) - calculateDistance(...line2)) / 2;
 		path += `L${pointToString(line2[1])}` +
 			`A${r - d} ${r - d} 0 0 0 ${radialPointString(a - 135, (r - d) * Math.sqrt(2), { center: line2[1] })}` +
-			`A${r + d} ${r + d} 0 0 1 ${radialPointString(a - 90, (r - d) * 1.75, { center: midpoint(line) })}` +
+			`A${r + d} ${r + d} 0 0 1 ${radialPointString(a - 90, (r - d) * Math.sqrt(3), { center: midpoint(line) })}` +
 			`A${r + d} ${r + d} 0 0 1 ${radialPointString(a - 45, (r - d) * Math.sqrt(2), { center: line2[0] })}` +
 			`A${r - d} ${r - d} 0 0 0 ${pointToString(line2[0])}` + 'Z'
 	}
