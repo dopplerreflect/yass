@@ -15,8 +15,9 @@
       devShells.${system}.default = pkgs.mkShell {
         # Tools available inside the shell
         packages = with pkgs; [
-          yarn
+          imagemagick
           jujutsu
+          yarn
         ];
 
       };

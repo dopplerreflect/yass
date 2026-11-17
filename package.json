@@ -12,7 +12,7 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"format": "yarn dlx -p prettier@~3.6.0 prettier --write .",
 		"lint": "yarn dlx -p prettier@~3.6.0 prettier --check .",
-		"render": "./scripts/render-to-tmp-with-brave-and-open.sh",
+		"render": "./scripts/render-to-tmp-with-browser-and-open.sh",
 		"new": "./scripts/create-new-drawing.sh"
 	},
 	"devDependencies": {

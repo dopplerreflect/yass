@@ -39,7 +39,7 @@ HEIGHT=$(echo $SVGHEAD | grep -oP 'data-image-height="\K[0-9]+')
 
 OUTPATH="$OUTPUT_DIR/$1-$COUNT-$JJCHANGEID.webp"
 
-COMMAND="brave --headless --window-size=$WIDTH,$HEIGHT --screenshot=$OUTPATH file://$SVGPATH"
+COMMAND="google-chrome --headless --window-size=$WIDTH,$HEIGHT --screenshot=$OUTPATH file://$SVGPATH"
 
 echo $COMMAND
 

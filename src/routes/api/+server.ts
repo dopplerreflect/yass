@@ -10,10 +10,10 @@ export const POST: RequestHandler = async ({ request }) => {
 	const height = body.match(/data-image-height=\"(\d+)\"/)![1];
 	await saveFile(`./static/drawings/svg/${name}.svg`, body);
 	await saveFile(`/tmp/${name}.svg`, body.replace(/data-thumbnail-/g, ''));
-	const braveCommand = `brave --headless --window-size=${width},${height} --screenshot=/tmp/${name}.webp file:///home/doppler/Code/yass/static/drawings/svg/${name}.svg`;
-	console.log(braveCommand);
+	const browserRenderCommand = `google-chrome --headless --window-size=${width},${height} --screenshot=/tmp/${name}.webp file:///home/doppler/Code/yass/static/drawings/svg/${name}.svg`;
+	console.log(browserRenderCommand);
 
-	const braveResult = await runCommand(braveCommand);
+	const browserRenderResult = await runCommand(browserRenderCommand);
 
 	// const magickCommand = `magick rsvg:/tmp/${name}.svg -gravity center -crop '%[fx:min(w,h)]x%[fx:min(w,h)]+0x0' -resize 512x ./static/drawings/webp/${name}.webp`;
 	const magickCommand = `magick /tmp/${name}.webp -gravity center -crop '%[fx:min(w,h)]x%[fx:min(w,h)]+0x0' -resize 512x ./static/drawings/webp/${name}.webp`;
@@ -22,5 +22,5 @@ export const POST: RequestHandler = async ({ request }) => {
 	const magickResult = await runCommand(magickCommand);
 
 	console.log('done rendering');
-	return new Response(JSON.stringify({ braveResult, magickResult }));
+	return new Response(JSON.stringify({ browserRenderResult, magickResult }));
 };
